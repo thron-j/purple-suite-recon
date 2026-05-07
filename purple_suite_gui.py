@@ -295,7 +295,7 @@ class PurpleSuiteGUI:
 
     def __init__(self):
         self.root = tk.Tk()
-        self.root.title('PURPLE SUITE - Security Testing Platform v' + self.VERSION)
+        self.root.title('PURPLE SUITE - Recon, Passive Intel, Full Scan, Reporting v' + self.VERSION)
         self.root.geometry('1800x1000')
         self.root.configure(bg='#0d1117')
         self.root.minsize(1600, 900)
@@ -1379,6 +1379,7 @@ class PurpleSuiteGUI:
         self._create_infrastructure_tab()
         self._create_exploit_tab()
         self._create_c2_tab()
+        self._create_help_tab()
         
     def _create_header(self, parent):
         header = ttk.Frame(parent, style='Panel.TFrame')
@@ -1389,16 +1390,32 @@ class PurpleSuiteGUI:
         
         ttk.Label(title_frame, text='PURPLE SUITE', style='Header.TLabel').pack(side='left')
         ttk.Label(title_frame, 
-                 text='  Enterprise Security Testing Platform',
+                 text='  Recon + Full Scan + Passive Intel + Reporting',
                  font=('Segoe UI', 11),
                  foreground=self.colors['dim'],
                  background=self.colors['panel']).pack(side='left', pady=(8, 0))
+
+        capability_frame = ttk.Frame(header, style='Panel.TFrame')
+        capability_frame.pack(side='left', padx=(18, 0), pady=10)
+        for text, color in [
+            ('FULL SCAN', self.colors['purple_light']),
+            ('PASSIVE INTEL', self.colors['info']),
+            ('REPORT EXPORT', self.colors['success']),
+            ('AGENT CONSOLE', self.colors['warning']),
+        ]:
+            tk.Label(capability_frame,
+                     text=text,
+                     font=('Segoe UI', 8, 'bold'),
+                     bg=self.colors['card'],
+                     fg=color,
+                     padx=8,
+                     pady=3).pack(side='left', padx=3)
         
         help_frame = ttk.Frame(header, style='Panel.TFrame')
         help_frame.pack(side='right', padx=10, pady=10)
         
         tk.Button(help_frame, 
-                 text='📖 MANUAL',
+                 text='MANUAL',
                  font=('Segoe UI', 9, 'bold'),
                  bg=self.colors['purple'],
                  fg='#fff',
@@ -1435,7 +1452,7 @@ class PurpleSuiteGUI:
         ctrl.pack(fill='x', pady=(0, 5), ipady=12)
         
         ttk.Label(ctrl,
-                 text='🎯 TARGET',
+                 text='TARGET',
                  font=('Segoe UI', 9, 'bold'),
                  foreground=self.colors['dim'],
                  background=self.colors['panel']).pack(side='left', padx=(20, 10), pady=15)
@@ -1446,7 +1463,7 @@ class PurpleSuiteGUI:
         stealth_frame = ttk.Frame(ctrl, style='Panel.TFrame')
         stealth_frame.pack(side='left', padx=(0, 15), pady=15)
         ttk.Label(stealth_frame,
-                 text='👁️ STEALTH',
+                 text='STEALTH',
                  font=('Segoe UI', 8, 'bold'),
                  foreground=self.colors['dim'],
                  background=self.colors['panel']).pack(side='top')
@@ -1461,7 +1478,7 @@ class PurpleSuiteGUI:
         self.stealth_combo.bind('<<ComboboxSelected>>', self._on_stealth_change)
 
         self.scan_btn = tk.Button(ctrl,
-                                 text='▶ SCAN',
+                                 text='SCAN',
                                  font=('Segoe UI', 11, 'bold'),
                                  bg=self.colors['purple'],
                                  fg='#fff',
@@ -1476,7 +1493,7 @@ class PurpleSuiteGUI:
         self.scan_btn.pack(side='left', padx=(10, 5), pady=15)
         
         self.stop_btn = tk.Button(ctrl,
-                                 text='⏹ STOP',
+                                 text='STOP',
                                  font=('Segoe UI', 10, 'bold'),
                                  bg=self.colors['danger'],
                                  fg='#fff',
@@ -1491,7 +1508,7 @@ class PurpleSuiteGUI:
         self.stop_btn.pack(side='left', padx=5, pady=15)
         
         tk.Button(ctrl,
-                 text='💾 EXPORT',
+                 text='EXPORT REPORT',
                  font=('Segoe UI', 10, 'bold'),
                  bg=self.colors['card'],
                  fg=self.colors['text'],
@@ -1512,7 +1529,7 @@ class PurpleSuiteGUI:
         self.progress.pack(side='right', padx=10, pady=15)
         
         self.status_lbl = ttk.Label(ctrl,
-                                   text='🟢 Ready',
+                                   text='Ready: scan, enrich, export',
                                    font=('Consolas', 10, 'bold'),
                                    foreground=self.colors['success'],
                                    background=self.colors['panel'])
@@ -1984,7 +2001,7 @@ class PurpleSuiteGUI:
     def _create_exploit_tab(self):
         """Exploit Framework Tab - Metasploit-style interface"""
         tab = ttk.Frame(self.notebook, style='Dark.TFrame')
-        self.notebook.add(tab, text='  Exploit Framework  ')
+        self.notebook.add(tab, text='  EXPLOIT CONSOLE  ')
 
         # Initialize exploit framework
         if EXPLOIT_AVAILABLE:
@@ -2072,7 +2089,7 @@ class PurpleSuiteGUI:
                   command=self._run_exploit, relief='flat').pack(side='left', padx=5)
 
         # Results/Console
-        results_frame = ttk.LabelFrame(right, text=' EXPLOIT CONSOLE ', padding=10)
+        results_frame = ttk.LabelFrame(right, text=' INTERACTIVE EXPLOIT CONSOLE ', padding=10)
         results_frame.pack(fill='both', expand=True)
 
         self.exploit_console = scrolledtext.ScrolledText(results_frame, bg='#0d1117', fg='#3fb950',
@@ -2113,7 +2130,7 @@ class PurpleSuiteGUI:
     def _create_c2_tab(self):
         """C2/Agent Management Tab - Empire-style interface"""
         tab = ttk.Frame(self.notebook, style='Dark.TFrame')
-        self.notebook.add(tab, text='  C2 / Agents  ')
+        self.notebook.add(tab, text='  AGENTS / C2  ')
 
         # Initialize C2 manager
         if C2_AVAILABLE:
@@ -2856,21 +2873,24 @@ class PurpleSuiteGUI:
         self.console.insert('end', "\n  AUTHORIZED PENETRATION TESTING PLATFORM\n", 'error')
         self.console.insert('end', "  ─────────────────────────────────────────────────────────────────────\n\n", 'dim')
 
-        self.console.insert('end', "  KILL CHAIN MODULES (v5.0):\n", 'header')
+        self.console.insert('end', "  ACTIVE CAPABILITIES (v5.0):\n", 'header')
         modules = [
             # Core Scanning & Intelligence
-            ('Raw Packet Engine', RAW_PACKET_AVAILABLE, 'SYN/FIN/XMAS/NULL/Idle scans'),
-            ('OS Fingerprinting', OS_FINGERPRINT_AVAILABLE, '40+ OS signatures'),
-            ('Stealth Profiles v2', STEALTH_V2_AVAILABLE, 'JA3 morphing, Domain fronting'),
+            ('Full Scan Mode', True, 'SYN/CONNECT/FIN/XMAS/NULL/IDLE/UDP/ACK with graceful skips'),
+            ('Raw Packet Engine', RAW_PACKET_AVAILABLE, 'Advanced packet modes when admin is available'),
+            ('Passive Intel', True, 'Shodan, OTX, VirusTotal, GitHub, URLScan, AbuseIPDB, GreyNoise'),
+            ('Report Export', REPORT_AVAILABLE, 'HTML, JSON, CSV, XML, SARIF, Markdown, XLSX, ZIP bundle'),
+            ('OS Fingerprinting', OS_FINGERPRINT_AVAILABLE, 'OS signatures and service context'),
+            ('Stealth Profiles v2', STEALTH_V2_AVAILABLE, 'JA3 morphing, timing profiles, DNS options'),
             ('CVSS Intelligence', CVSS_INTEL_AVAILABLE, 'CVSS/EPSS prioritization'),
             # Kill Chain Orchestration
             ('Smart Orchestrator', SMART_ORCHESTRATOR_AVAILABLE, 'CVSS/EPSS exploit ranking'),
             ('Kill Chain Engine', ORCHESTRATOR_AVAILABLE, '9-phase attack automation'),
             ('Resilience Engine', RESILIENCE_AVAILABLE, 'Circuit breaker, retry logic'),
             # Exploitation & Post-Ex
-            ('Exploit Framework', EXPLOIT_AVAILABLE, '50+ verified exploits'),
-            ('Advanced PostEx', ADVANCED_POSTEX_AVAILABLE, '10+ credential extraction'),
-            ('C2 Agent Framework', C2_AGENT_AVAILABLE, 'Multi-protocol implants'),
+            ('Exploit Console UI', EXPLOIT_AVAILABLE, 'Interactive search/use/set/check/run controller'),
+            ('Agent Console UI', C2_AVAILABLE, 'Agents, listeners, task queue, shell routing'),
+            ('C2 Agent Framework', C2_AGENT_AVAILABLE, 'Multi-protocol agent support'),
         ]
         self.console.insert('end', "\n", 'dim')
         for name, available, desc in modules:
@@ -2880,23 +2900,21 @@ class PurpleSuiteGUI:
             self.console.insert('end', f"{name:<20}", 'option')
             self.console.insert('end', f" {desc}\n", 'dim')
 
-        # v5.0 Advanced Modules section
-        self.console.insert('end', "\n  ADVANCED MODULES (v5.0 NEW):\n", 'header')
+        # v5.0 workflow section
+        self.console.insert('end', "\n  WHAT THIS BUILD ADDS:\n", 'header')
         advanced_modules = [
-            ('LDAP BloodHound', True, 'AD enumeration + BloodHound export'),
-            ('Kerberoasting', True, 'TGS-REP ticket extraction'),
-            ('NTLM Relay', True, 'Drop-the-MIC SMB/LDAP relay'),
-            ('GPO Abuse', True, 'Domain-wide GPO backdoor'),
-            ('WebShell Persist', True, 'JSP/ASPX/PHP beacon shells'),
-            ('Task Hijacking', True, 'Scheduled task/cron hijack'),
-            ('Polkit PrivEsc', True, 'CVE-2024-3156 Linux root'),
-            ('ALPC Elevation', True, 'CVE-2023-21674 SYSTEM'),
+            ('Wizard option 9', True, 'Full scan mode across all available scan types'),
+            ('Passive enrichment', True, 'API keys loaded locally with redacted status only'),
+            ('Report workflow', True, 'One-click export writes target folders without second picker'),
+            ('Exploit console', True, 'Typed commands mirror module buttons without changing modules'),
+            ('Agent routing', True, 'Exploit console can list/interact/queue agent shell tasks'),
+            ('Safe skips', True, 'Missing admin/zombie/API prerequisites are reported instead of crashing'),
         ]
         for name, available, desc in advanced_modules:
             status = '✓' if available else '○'
             color = 'success' if available else 'dim'
             self.console.insert('end', f"    [{status}] ", color)
-            self.console.insert('end', f"{name:<16}", 'cyan')
+            self.console.insert('end', f"{name:<18}", 'cyan')
             self.console.insert('end', f" {desc}\n", 'dim')
 
         self.console.insert('end', "\n  ─────────────────────────────────────────────────────────────────────\n", 'dim')
@@ -2904,7 +2922,7 @@ class PurpleSuiteGUI:
         self.console.insert('end', "Press START", 'selected')
         self.console.insert('end', " or type ", 'dim')
         self.console.insert('end', "start", 'option')
-        self.console.insert('end', " to begin the guided attack flow.\n", 'dim')
+        self.console.insert('end', " to begin the guided workflow.\n", 'dim')
         self.console.insert('end', "  Type ", 'dim')
         self.console.insert('end', "manual", 'option')
         self.console.insert('end', " for direct command mode.\n\n", 'dim')
@@ -4875,12 +4893,13 @@ QUICK START
 3. Click SCAN to run security assessment
 4. Wait for scan to complete
 5. Results populate all tabs automatically
+6. Use EXPORT REPORT for HTML/JSON/CSV/XML/SARIF/Markdown/XLSX/ZIP
 
 BUTTONS
 =======
-- SCAN: Full assessment (Recon + Scanning + Web + Intel + Attack Surface)
+- SCAN: Orchestrated assessment (Recon + Scanning + Web + Intel + Attack Surface)
 - Stop: Halt scan at any time
-- Export: Save results to file (HTML/JSON/CSV)
+- Export Report: Save target folder with reports and bundles
 
 STEALTH MODES
 =============
@@ -4894,17 +4913,20 @@ STEALTH MODES
 PHASES
 ======
 1. Recon: DNS, WHOIS, subdomains
-2. Port Scan: Full port coverage
+2. Port Scan: Connect scan plus optional full scan mode
 3. Enumeration: Deep service probing
-4. Web Security: SSL, headers, CORS
-5. Attack Surface: Risk mapping
-6. Vuln Assessment: CVE matching
-7. CVE Intel: Extended database
-8. Exploit Mapping: Available exploits
-9. Exploitation: Safe exploit attempts
-10. Post-Exploit: Lateral movement
-11. Reporting: Generate summary
-12. Finalize: Save HTML report
+4. Passive Intel: Shodan, OTX, VirusTotal, GitHub, URLScan and more
+5. Web Security: SSL, headers, CORS
+6. Attack Surface: Risk mapping
+7. Vuln Assessment: CVE matching
+8. Exploit Mapping: Available modules
+9. Reporting: Multi-format export
+
+CONSOLES
+========
+- Attack Console: guided workflow and command mode
+- Exploit Console: search/use/set/check/run plus agent routing
+- C2 / Agents: listeners, agents, post modules, shell task queue
 
 For detailed documentation, click the buttons below.
         """
@@ -6605,7 +6627,7 @@ For detailed documentation, click the buttons below.
         dialog.geometry(f'+{x}+{y}')
 
         # Title
-        title_label = tk.Label(dialog, text='Export Scan Results',
+        title_label = tk.Label(dialog, text='Export Assessment Report',
                               font=('Segoe UI', 14, 'bold'),
                               bg=self.colors['bg'], fg=self.colors['purple'])
         title_label.pack(pady=(20, 10))
@@ -6681,7 +6703,7 @@ For detailed documentation, click the buttons below.
 
         # Info label
         info_label = tk.Label(dialog,
-                             text='Reports will be saved to a target-specific subfolder',
+                             text='Exports include scan data, passive intel, findings, and report bundles',
                              font=('Segoe UI', 9),
                              bg=self.colors['bg'], fg=self.colors['dim'])
         info_label.pack(pady=5)
