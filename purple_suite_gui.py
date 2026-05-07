@@ -7589,7 +7589,12 @@ For detailed documentation, click the buttons below.
 
     def _generate_advanced_report(self, report_type: str, fmt: str,
                                   output_dir: str = None, show_dialogs: bool = True):
-        """Generate world-class reports using ReportGenerator with advanced formats"""
+        """Generate report(s) honouring the requested format.
+
+        Fixed May 2026: previously generated ALL formats regardless of `fmt`,
+        and silently swallowed reportlab/openpyxl import errors so users
+        picking 'PDF' got only HTML/JSON/CSV with no error.
+        """
         if not REPORT_AVAILABLE:
             self.console.insert('end', "[-] Report module not available\n", 'error')
             self._export_basic_report()
@@ -7601,7 +7606,7 @@ For detailed documentation, click the buttons below.
 
         self.console.insert('end', "\n", 'dim')
         self.console.insert('end', "═══════════════════════════════════════════════════════════════\n", 'purple')
-        self.console.insert('end', "            ADVANCED REPORT GENERATION (Multi-Format)            \n", 'purple')
+        self.console.insert('end', f"  REPORT EXPORT  ·  format={fmt}  ·  type={report_type}\n", 'purple')
         self.console.insert('end', "═══════════════════════════════════════════════════════════════\n", 'purple')
 
         if output_dir is None:
@@ -7614,100 +7619,214 @@ For detailed documentation, click the buttons below.
         try:
             generator = ReportGenerator(self.scan_data, self.orchestrator.state if self.orchestrator else None)
             generator.generate_findings_from_scan()
-
-            self.console.insert('end', f"\n[*] Generating reports in: {output_dir}\n", 'info')
-            self.console.insert('end', f"[*] Report ID: {generator.report_id}\n", 'dim')
-            self.console.insert('end', "\n", 'dim')
+            rid = generator.report_id
 
             files_created = []
+            errors = []
+            fmt_lower = (fmt or 'all').strip().lower()
 
-            self.console.insert('end', "[*] Standard Formats:\n", 'info')
-            self.console.insert('end', "    [+] Executive Summary (HTML)...\n", 'dim')
-            exec_html = generator.export_html('executive')
-            exec_path = os.path.join(output_dir, f"purple_suite_{generator.report_id}_executive.html")
-            with open(exec_path, 'w', encoding='utf-8') as f:
-                f.write(exec_html)
-            files_created.append(('Executive Report (HTML)', exec_path))
+            # Helper closures so each format path is identical & error-isolated
+            def _emit(label, path):
+                files_created.append((label, path))
+                self.console.insert('end', f"    [+] {label} -> {os.path.basename(path)}\n", 'dim')
 
-            self.console.insert('end', "    [+] Technical Report (HTML)...\n", 'dim')
-            tech_html = generator.export_html('technical')
-            tech_path = os.path.join(output_dir, f"purple_suite_{generator.report_id}_technical.html")
-            with open(tech_path, 'w', encoding='utf-8') as f:
-                f.write(tech_html)
-            files_created.append(('Technical Report (HTML)', tech_path))
+            def _emit_err(label, exc):
+                errors.append(f"{label}: {exc}")
+                self.console.insert('end', f"    [!] {label} FAILED: {exc}\n", 'warning')
 
-            self.console.insert('end', "    [+] JSON Export (SIEM)...\n", 'dim')
-            json_content = generator.export_json()
-            json_path = os.path.join(output_dir, f"purple_suite_{generator.report_id}.json")
-            with open(json_path, 'w', encoding='utf-8') as f:
-                f.write(json_content)
-            files_created.append(('JSON (SIEM)', json_path))
+            def _do_html():
+                try:
+                    p = os.path.join(output_dir, f"purple_suite_{rid}_executive.html")
+                    with open(p, 'w', encoding='utf-8') as f:
+                        f.write(generator.export_html('executive'))
+                    _emit('Executive HTML', p)
+                    p2 = os.path.join(output_dir, f"purple_suite_{rid}_technical.html")
+                    with open(p2, 'w', encoding='utf-8') as f:
+                        f.write(generator.export_html('technical'))
+                    _emit('Technical HTML', p2)
+                    return p
+                except Exception as exc:
+                    _emit_err('HTML', exc)
 
-            self.console.insert('end', "    [+] CSV Export (Spreadsheet)...\n", 'dim')
-            csv_content = generator.export_csv()
-            csv_path = os.path.join(output_dir, f"purple_suite_{generator.report_id}.csv")
-            with open(csv_path, 'w', encoding='utf-8', newline='') as f:
-                f.write(csv_content)
-            files_created.append(('CSV (Spreadsheet)', csv_path))
+            def _do_json():
+                try:
+                    p = os.path.join(output_dir, f"purple_suite_{rid}.json")
+                    with open(p, 'w', encoding='utf-8') as f:
+                        f.write(generator.export_json())
+                    _emit('JSON (SIEM)', p)
+                except Exception as exc:
+                    _emit_err('JSON', exc)
 
-            adv_files = generator.save_advanced_reports(output_dir)
-            if adv_files:
-                self.console.insert('end', "\n[*] Advanced Formats:\n", 'info')
+            def _do_csv():
+                try:
+                    p = os.path.join(output_dir, f"purple_suite_{rid}.csv")
+                    with open(p, 'w', encoding='utf-8', newline='') as f:
+                        f.write(generator.export_csv())
+                    _emit('CSV (Spreadsheet)', p)
+                except Exception as exc:
+                    _emit_err('CSV', exc)
 
-                if 'pdf_executive' in adv_files:
-                    self.console.insert('end', "    [+] PDF Report (Professional)...\n", 'dim')
-                    files_created.append(('PDF Executive', os.path.join(output_dir, adv_files['pdf_executive'])))
+            def _do_pdf():
+                # Use AdvancedExporter directly so we can surface a clean
+                # 'install reportlab' error if the import fails.
+                try:
+                    from advanced_export import AdvancedExporter
+                    exporter = AdvancedExporter(generator.findings, generator)
+                    pdf_bytes = exporter.export_pdf('executive')
+                    if not pdf_bytes:
+                        raise RuntimeError("export_pdf returned empty bytes")
+                    p = os.path.join(output_dir, f"purple_suite_{rid}_executive.pdf")
+                    with open(p, 'wb') as f:
+                        f.write(pdf_bytes)
+                    _emit('PDF (Professional)', p)
+                except ImportError as exc:
+                    _emit_err('PDF', f"reportlab not installed (run: pip install reportlab)")
+                except Exception as exc:
+                    _emit_err('PDF', exc)
 
-                if 'xlsx' in adv_files:
-                    self.console.insert('end', "    [+] Excel Workbook (Multi-sheet)...\n", 'dim')
-                    files_created.append(('Excel (XLSX)', os.path.join(output_dir, adv_files['xlsx'])))
+            def _do_xlsx():
+                try:
+                    from advanced_export import AdvancedExporter
+                    exporter = AdvancedExporter(generator.findings, generator)
+                    xlsx_bytes = exporter.export_xlsx()
+                    if not xlsx_bytes:
+                        raise RuntimeError("export_xlsx returned empty bytes")
+                    p = os.path.join(output_dir, f"purple_suite_{rid}.xlsx")
+                    with open(p, 'wb') as f:
+                        f.write(xlsx_bytes)
+                    _emit('Excel (XLSX)', p)
+                except ImportError:
+                    _emit_err('XLSX', "openpyxl not installed (run: pip install openpyxl)")
+                except Exception as exc:
+                    _emit_err('XLSX', exc)
 
-                if 'xml' in adv_files:
-                    self.console.insert('end', "    [+] XML Export (Compliance)...\n", 'dim')
-                    files_created.append(('XML (Compliance)', os.path.join(output_dir, adv_files['xml'])))
+            def _do_xml():
+                try:
+                    from advanced_export import AdvancedExporter
+                    exporter = AdvancedExporter(generator.findings, generator)
+                    p = os.path.join(output_dir, f"purple_suite_{rid}.xml")
+                    with open(p, 'w', encoding='utf-8') as f:
+                        f.write(exporter.export_xml())
+                    _emit('XML (Compliance)', p)
+                except Exception as exc:
+                    _emit_err('XML', exc)
 
-                if 'sarif' in adv_files:
-                    self.console.insert('end', "    [+] SARIF Format (IDE Integration)...\n", 'dim')
-                    files_created.append(('SARIF (IDE)', os.path.join(output_dir, adv_files['sarif'])))
+            def _do_sarif():
+                try:
+                    from advanced_export import AdvancedExporter
+                    exporter = AdvancedExporter(generator.findings, generator)
+                    p = os.path.join(output_dir, f"purple_suite_{rid}.sarif")
+                    with open(p, 'w', encoding='utf-8') as f:
+                        f.write(exporter.export_sarif())
+                    _emit('SARIF (IDE)', p)
+                except Exception as exc:
+                    _emit_err('SARIF', exc)
 
-                if 'markdown' in adv_files:
-                    self.console.insert('end', "    [+] Markdown Export (Documentation)...\n", 'dim')
-                    files_created.append(('Markdown (Docs)', os.path.join(output_dir, adv_files['markdown'])))
+            def _do_md():
+                try:
+                    from advanced_export import AdvancedExporter
+                    exporter = AdvancedExporter(generator.findings, generator)
+                    p = os.path.join(output_dir, f"purple_suite_{rid}.md")
+                    with open(p, 'w', encoding='utf-8') as f:
+                        f.write(exporter.export_markdown())
+                    _emit('Markdown (Docs)', p)
+                except Exception as exc:
+                    _emit_err('Markdown', exc)
 
-                if 'bundle' in adv_files:
-                    self.console.insert('end', "    [+] ZIP Bundle (All Formats)...\n", 'dim')
-                    files_created.append(('ZIP Bundle', os.path.join(output_dir, adv_files['bundle'])))
+            def _do_zip():
+                # Bundle all formats — generate each, then zip everything in
+                # output_dir matching the report ID.
+                _do_html(); _do_json(); _do_csv()
+                _do_pdf(); _do_xlsx(); _do_xml(); _do_sarif(); _do_md()
+                try:
+                    import zipfile
+                    bundle_path = os.path.join(output_dir, f"purple_suite_{rid}_bundle.zip")
+                    with zipfile.ZipFile(bundle_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+                        for root_dir, _, fnames in os.walk(output_dir):
+                            for fn in fnames:
+                                if rid in fn and fn != f"purple_suite_{rid}_bundle.zip":
+                                    full = os.path.join(root_dir, fn)
+                                    zf.write(full, arcname=fn)
+                    _emit('ZIP Bundle', bundle_path)
+                except Exception as exc:
+                    _emit_err('ZIP', exc)
 
-                # Show any export errors
-                if '_errors' in adv_files:
-                    self.console.insert('end', "\n[!] Some formats had issues:\n", 'warning')
-                    for err in adv_files['_errors']:
-                        self.console.insert('end', f"    [-] {err}\n", 'dim')
+            # Dispatch by requested format
+            self.console.insert('end', f"\n[*] Output dir: {output_dir}\n", 'info')
+            self.console.insert('end', f"[*] Report ID:  {rid}\n\n", 'dim')
 
-            self.console.insert('end', "\n[+] Reports generated successfully!\n", 'success')
-            self.console.insert('end', f"\n    Report ID: {generator.report_id}\n", 'dim')
-            self.console.insert('end', "\n    Generated Files:\n", 'dim')
+            if fmt_lower in ('zip', 'all', 'bundle'):
+                _do_zip()
+            elif fmt_lower in ('html', 'htm'):
+                _do_html()
+            elif fmt_lower == 'json':
+                _do_json()
+            elif fmt_lower in ('csv', 'tsv'):
+                _do_csv()
+                if fmt_lower == 'tsv':
+                    # Convert the CSV to TSV by re-reading
+                    try:
+                        csv_path = os.path.join(output_dir, f"purple_suite_{rid}.csv")
+                        tsv_path = os.path.join(output_dir, f"purple_suite_{rid}.tsv")
+                        import csv as _csv
+                        with open(csv_path, 'r', encoding='utf-8', newline='') as src, \
+                             open(tsv_path, 'w', encoding='utf-8', newline='') as dst:
+                            reader = _csv.reader(src)
+                            writer = _csv.writer(dst, delimiter='\t')
+                            for row in reader:
+                                writer.writerow(row)
+                        _emit('TSV', tsv_path)
+                    except Exception as exc:
+                        _emit_err('TSV', exc)
+            elif fmt_lower == 'pdf':
+                _do_pdf()
+            elif fmt_lower == 'xlsx':
+                _do_xlsx()
+            elif fmt_lower == 'xml':
+                _do_xml()
+            elif fmt_lower == 'sarif':
+                _do_sarif()
+            elif fmt_lower in ('md', 'markdown'):
+                _do_md()
+            else:
+                self.console.insert('end', f"[!] Unknown format '{fmt}', defaulting to ZIP bundle\n", 'warning')
+                _do_zip()
 
-            for name, path in files_created:
-                self.console.insert('end', f"    • {name}\n", 'dim')
-
-            self.console.insert('end', f"\n[*] Output: {output_dir}\n", 'info')
+            # Summary
+            if files_created:
+                self.console.insert('end', f"\n[+] {len(files_created)} file(s) generated.\n", 'success')
+            if errors:
+                self.console.insert('end', f"\n[!] {len(errors)} format(s) had errors:\n", 'warning')
+                for err in errors:
+                    self.console.insert('end', f"    - {err}\n", 'dim')
 
             file_list = '\n'.join([f"✓ {name}" for name, _ in files_created])
-            if show_dialogs:
-                messagebox.showinfo('Reports Generated Successfully',
-                    f"All reports have been generated!\n\n"
-                    f"Report ID: {generator.report_id}\n\n"
-                    f"Location: {output_dir}\n\n"
-                    f"Formats Created:\n{file_list}")
+            err_list = '\n'.join([f"✗ {e}" for e in errors])
 
-                if messagebox.askyesno('Open Report', 'Open executive report in browser?'):
-                    import webbrowser
-                    webbrowser.open(f'file://{exec_path}')
+            if show_dialogs:
+                if files_created:
+                    body = (
+                        f"Report ID: {rid}\n\n"
+                        f"Location: {output_dir}\n\n"
+                        f"Generated:\n{file_list}"
+                    )
+                    if err_list:
+                        body += f"\n\nFailed:\n{err_list}"
+                    messagebox.showinfo('Export Complete', body)
+                    # Open the first generated HTML if any (good visual confirmation)
+                    open_target = next((p for n, p in files_created if p.endswith('.html')), None)
+                    if open_target and messagebox.askyesno('Open Report', 'Open the HTML report in browser?'):
+                        import webbrowser
+                        webbrowser.open(f'file://{open_target}')
+                else:
+                    messagebox.showerror('Export Failed',
+                        f"No files were generated.\n\nErrors:\n{err_list or '(unknown)'}")
 
         except Exception as e:
             self.console.insert('end', f"\n[-] Report generation error: {str(e)}\n", 'error')
             self.log(f'Report error: {str(e)}', 'error')
+            if show_dialogs:
+                messagebox.showerror('Export Error', str(e))
 
     def run(self):
         self.root.mainloop()
