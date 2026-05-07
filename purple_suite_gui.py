@@ -6573,12 +6573,21 @@ For detailed documentation, click the buttons below.
         self.summary_text.insert('1.0', summary)
         
     def export_report(self):
-        if not self.scan_data['hosts'] and (not self.orchestrator or not self.orchestrator.state.hosts):
+        if not self._has_report_data():
             messagebox.showinfo('No Data', 'Run a scan first')
             return
 
         # Create export dialog with format dropdown
         self._show_export_dialog()
+
+    def _has_report_data(self) -> bool:
+        """Return True when either GUI scan data or orchestrator state can be exported."""
+        scan_data = getattr(self, 'scan_data', {}) or {}
+        if scan_data.get('hosts') or scan_data.get('services') or scan_data.get('vulns'):
+            return True
+
+        state = getattr(getattr(self, 'orchestrator', None), 'state', None)
+        return bool(getattr(state, 'hosts', {}))
 
     def _show_export_dialog(self):
         """Show export dialog with format selection dropdown"""
@@ -6713,13 +6722,13 @@ For detailed documentation, click the buttons below.
         try:
             if format_code == 'zip':
                 # Export all formats as ZIP bundle
-                self._generate_advanced_report('all', save_dir)
+                self._generate_advanced_report('all', 'all', output_dir=save_dir, show_dialogs=False)
             elif format_code in ['pdf', 'xlsx', 'xml', 'sarif', 'md']:
                 # Use advanced export for these formats
-                self._generate_advanced_report(format_code, save_dir)
+                self._generate_advanced_report('all', format_code, output_dir=save_dir, show_dialogs=False)
             else:
-                # Basic formats (html, json, csv)
-                self._export_single_format(format_code, save_dir, target)
+                # Basic formats through the report generator so orchestrator-only results work too.
+                self._generate_advanced_report('all', format_code, output_dir=save_dir, show_dialogs=False)
 
             self.log(f'[+] Export complete: {save_dir}', 'success')
             messagebox.showinfo('Export Complete', f'Report saved to:\n{save_dir}')
@@ -6931,14 +6940,15 @@ For detailed documentation, click the buttons below.
         with open(filepath, 'w') as f:
             f.write(''.join(html))
 
-    def _generate_advanced_report(self, report_type: str, fmt: str):
+    def _generate_advanced_report(self, report_type: str, fmt: str,
+                                  output_dir: str = None, show_dialogs: bool = True):
         """Generate world-class reports using ReportGenerator with advanced formats"""
         if not REPORT_AVAILABLE:
             self.console.insert('end', "[-] Report module not available\n", 'error')
             self._export_basic_report()
             return
 
-        if not self.scan_data.get('hosts'):
+        if not self._has_report_data():
             self.console.insert('end', "[-] No scan data available. Run a scan first.\n", 'error')
             return
 
@@ -6947,10 +6957,12 @@ For detailed documentation, click the buttons below.
         self.console.insert('end', "            ADVANCED REPORT GENERATION (Multi-Format)            \n", 'purple')
         self.console.insert('end', "═══════════════════════════════════════════════════════════════\n", 'purple')
 
-        output_dir = filedialog.askdirectory(title='Select Output Directory')
+        if output_dir is None:
+            output_dir = filedialog.askdirectory(title='Select Output Directory')
         if not output_dir:
             self.console.insert('end', "[-] Report generation cancelled\n", 'dim')
             return
+        os.makedirs(output_dir, exist_ok=True)
 
         try:
             generator = ReportGenerator(self.scan_data, self.orchestrator.state if self.orchestrator else None)
@@ -7035,15 +7047,16 @@ For detailed documentation, click the buttons below.
             self.console.insert('end', f"\n[*] Output: {output_dir}\n", 'info')
 
             file_list = '\n'.join([f"✓ {name}" for name, _ in files_created])
-            messagebox.showinfo('Reports Generated Successfully',
-                f"All reports have been generated!\n\n"
-                f"Report ID: {generator.report_id}\n\n"
-                f"Location: {output_dir}\n\n"
-                f"Formats Created:\n{file_list}")
+            if show_dialogs:
+                messagebox.showinfo('Reports Generated Successfully',
+                    f"All reports have been generated!\n\n"
+                    f"Report ID: {generator.report_id}\n\n"
+                    f"Location: {output_dir}\n\n"
+                    f"Formats Created:\n{file_list}")
 
-            if messagebox.askyesno('Open Report', 'Open executive report in browser?'):
-                import webbrowser
-                webbrowser.open(f'file://{exec_path}')
+                if messagebox.askyesno('Open Report', 'Open executive report in browser?'):
+                    import webbrowser
+                    webbrowser.open(f'file://{exec_path}')
 
         except Exception as e:
             self.console.insert('end', f"\n[-] Report generation error: {str(e)}\n", 'error')
