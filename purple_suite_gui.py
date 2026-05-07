@@ -98,11 +98,12 @@ except ImportError:
 
 # Import Advanced Modules (v4.1 Elite Features)
 try:
-    from raw_packet_engine import RawPacketEngine
+    from raw_packet_engine import RawPacketEngine, is_admin as raw_packet_is_admin
     RAW_PACKET_AVAILABLE = True
 except ImportError:
     RAW_PACKET_AVAILABLE = False
     RawPacketEngine = None
+    raw_packet_is_admin = None
 
 try:
     from os_fingerprint import OSFingerprinter
@@ -177,6 +178,25 @@ def to_dict(obj):
     if hasattr(obj, '__dataclass_fields__'):
         return asdict(obj)
     return obj if isinstance(obj, dict) else {}
+
+
+FULL_SCAN_MODES = ['syn', 'connect', 'fin', 'xmas', 'null', 'idle', 'udp', 'ack']
+SCAN_TYPE_LABELS = {
+    'syn': 'TCP SYN',
+    'connect': 'TCP CONNECT',
+    'fin': 'FIN SCAN',
+    'xmas': 'XMAS SCAN',
+    'null': 'NULL SCAN',
+    'idle': 'IDLE/ZOMBIE',
+    'udp': 'UDP SCAN',
+    'ack': 'ACK SCAN',
+    'full': 'FULL SCAN (ALL MODES)',
+}
+
+
+def format_scan_type_label(scan_type: str) -> str:
+    """Return a stable display label for scan modes."""
+    return SCAN_TYPE_LABELS.get(str(scan_type or '').lower(), str(scan_type or 'syn').upper())
 
 # Canonical service name mapping for consistency across modules
 SERVICE_CANONICAL = {
@@ -2062,6 +2082,33 @@ class PurpleSuiteGUI:
         self.exploit_console.tag_config('success', foreground='#3fb950')
         self.exploit_console.tag_config('warning', foreground='#d29922')
         self.exploit_console.tag_config('error', foreground='#f85149')
+        self.exploit_console.tag_config('prompt', foreground='#d2a8ff')
+        self.exploit_console.tag_config('cmd', foreground='#ffffff')
+        self.exploit_console.tag_config('dim', foreground='#8b949e')
+
+        self.exploit_console_history = []
+        self.exploit_console_history_index = 0
+        self.exploit_console_var = tk.StringVar()
+
+        exploit_cmd_frame = ttk.Frame(results_frame, style='Dark.TFrame')
+        exploit_cmd_frame.pack(fill='x', pady=(6, 0))
+
+        tk.Label(exploit_cmd_frame, text='exploit>',
+                 font=('Consolas', 10, 'bold'),
+                 bg=self.colors['panel'], fg='#d2a8ff').pack(side='left', padx=(0, 6))
+
+        exploit_cmd_entry = ttk.Entry(exploit_cmd_frame, textvariable=self.exploit_console_var,
+                                      font=('Consolas', 10))
+        exploit_cmd_entry.pack(side='left', fill='x', expand=True, padx=(0, 6))
+        exploit_cmd_entry.bind('<Return>', self._handle_exploit_console_input)
+        exploit_cmd_entry.bind('<Up>', self._exploit_history_up)
+        exploit_cmd_entry.bind('<Down>', self._exploit_history_down)
+
+        tk.Button(exploit_cmd_frame, text='SEND', font=('Segoe UI', 9, 'bold'),
+                  bg=self.colors['purple'], fg='#fff', padx=10,
+                  command=self._handle_exploit_console_input, relief='flat').pack(side='left')
+
+        self._exploit_log("Interactive console ready. Type 'help' for commands.", "info")
 
     def _create_c2_tab(self):
         """C2/Agent Management Tab - Empire-style interface"""
@@ -2205,20 +2252,48 @@ class PurpleSuiteGUI:
 
         item = self.exploit_tree.item(selection[0])
         module_id = item['values'][0]
+        self._load_exploit_module(module_id)
 
-        if self.exploit_framework:
-            self.exploit_framework.use(module_id)
-            info = self.exploit_framework.info()
+    def _load_exploit_module(self, module_id: str) -> bool:
+        """Load an exploit module into the existing framework and details panel."""
+        if not self.exploit_framework:
+            self._exploit_log("Exploit framework not available", "error")
+            return False
 
-            # Display info
-            self.exploit_info_text.delete('1.0', 'end')
-            self.exploit_info_text.insert('end', f"Module: {info.get('id', 'N/A')}\n")
-            self.exploit_info_text.insert('end', f"Name: {info.get('name', 'N/A')}\n")
-            self.exploit_info_text.insert('end', f"Platform: {info.get('platform', 'N/A')}\n")
-            self.exploit_info_text.insert('end', f"Reliability: {info.get('reliability', 'N/A')}\n")
-            if info.get('cve'):
-                self.exploit_info_text.insert('end', f"CVE: {', '.join(info['cve'])}\n")
-            self.exploit_info_text.insert('end', f"\n{info.get('description', '')}\n")
+        module_id = str(module_id or '').strip()
+        if not module_id:
+            self._exploit_log("Module id is required", "warning")
+            return False
+
+        selected = None
+        if module_id in EXPLOIT_DATABASE:
+            selected = module_id
+        else:
+            matches = [mid for mid in EXPLOIT_DATABASE if module_id.lower() in mid.lower()]
+            if len(matches) == 1:
+                selected = matches[0]
+            elif len(matches) > 1:
+                self._exploit_log(f"Multiple matches: {', '.join(matches[:8])}", "warning")
+                return False
+
+        if not selected:
+            self._exploit_log(f"Module not found: {module_id}", "error")
+            return False
+
+        self.exploit_framework.use(selected)
+        info = self.exploit_framework.info()
+
+        # Display info
+        self.exploit_info_text.delete('1.0', 'end')
+        self.exploit_info_text.insert('end', f"Module: {info.get('id', 'N/A')}\n")
+        self.exploit_info_text.insert('end', f"Name: {info.get('name', 'N/A')}\n")
+        self.exploit_info_text.insert('end', f"Platform: {info.get('platform', 'N/A')}\n")
+        self.exploit_info_text.insert('end', f"Reliability: {info.get('reliability', 'N/A')}\n")
+        if info.get('cve'):
+            self.exploit_info_text.insert('end', f"CVE: {', '.join(info['cve'])}\n")
+        self.exploit_info_text.insert('end', f"\n{info.get('description', '')}\n")
+        self._exploit_log(f"Using module: {selected}", "success")
+        return True
 
     def _check_exploit(self):
         """Check if target is vulnerable"""
@@ -2266,6 +2341,175 @@ class PurpleSuiteGUI:
         prefix = {'info': '[*]', 'success': '[+]', 'warning': '[!]', 'error': '[-]'}.get(level, '[*]')
         self.exploit_console.insert('end', f"{timestamp} {prefix} {message}\n", level)
         self.exploit_console.see('end')
+
+    def _handle_exploit_console_input(self, event=None):
+        """Execute one command from the exploit console command strip."""
+        cmd = self.exploit_console_var.get().strip()
+        if not cmd:
+            return 'break'
+
+        self.exploit_console_history.append(cmd)
+        self.exploit_console_history_index = len(self.exploit_console_history)
+        self.exploit_console_var.set("")
+
+        self.exploit_console.insert('end', "exploit> ", 'prompt')
+        self.exploit_console.insert('end', f"{cmd}\n", 'cmd')
+
+        try:
+            self._run_exploit_console_command(cmd)
+        except Exception as e:
+            self._exploit_log(f"Command error: {e}", "error")
+
+        self.exploit_console.see('end')
+        return 'break'
+
+    def _exploit_history_up(self, event=None):
+        """Navigate exploit-console history upward."""
+        if self.exploit_console_history and self.exploit_console_history_index > 0:
+            self.exploit_console_history_index -= 1
+            self.exploit_console_var.set(self.exploit_console_history[self.exploit_console_history_index])
+        return 'break'
+
+    def _exploit_history_down(self, event=None):
+        """Navigate exploit-console history downward."""
+        if self.exploit_console_history_index < len(self.exploit_console_history) - 1:
+            self.exploit_console_history_index += 1
+            self.exploit_console_var.set(self.exploit_console_history[self.exploit_console_history_index])
+        else:
+            self.exploit_console_history_index = len(self.exploit_console_history)
+            self.exploit_console_var.set("")
+        return 'break'
+
+    def _run_exploit_console_command(self, cmd: str):
+        """Route exploit-console commands to existing UI/controller methods."""
+        parts = cmd.split()
+        if not parts:
+            return
+
+        command = parts[0].lower()
+        args = parts[1:]
+
+        if command in {'help', '?'}:
+            self._show_exploit_console_help()
+        elif command in {'clear', 'cls'}:
+            self.exploit_console.delete('1.0', 'end')
+        elif command in {'search', 'find'}:
+            query = ' '.join(args).strip()
+            self.exploit_search_var.set(query)
+            self._search_exploits()
+            self._exploit_log(f"Search updated: {query or '(all modules)'}", "info")
+        elif command == 'use':
+            if not args:
+                self._exploit_log("Usage: use <module_id_or_partial>", "warning")
+                return
+            self._load_exploit_module(' '.join(args))
+        elif command == 'info':
+            if args:
+                self._load_exploit_module(' '.join(args))
+            elif self.exploit_framework and self.exploit_framework.current_module:
+                info = self.exploit_framework.info()
+                self._exploit_log(f"{info.get('id', 'N/A')} | {info.get('name', 'N/A')} | {info.get('reliability', 'N/A')}", "info")
+            else:
+                self._exploit_log("No module selected", "warning")
+        elif command == 'set':
+            self._handle_exploit_set(args)
+        elif command == 'show':
+            self._handle_exploit_show(args)
+        elif command == 'check':
+            self._check_exploit()
+        elif command in {'run', 'exploit'}:
+            self._run_exploit()
+        elif command == 'agents':
+            self._list_agents_in_exploit_console()
+        elif command == 'interact':
+            self._interact_agent_from_exploit_console(args)
+        elif command == 'shell':
+            self._agent_shell_from_exploit_console(args)
+        else:
+            self._exploit_log(f"Unknown command: {command}. Type 'help'.", "warning")
+
+    def _show_exploit_console_help(self):
+        """Print exploit-console command help."""
+        help_text = (
+            "Commands: search <text>, use <module>, info [module], set RHOSTS <host>, "
+            "set RPORT <port>, show options, check, run, agents, interact <agent_id>, "
+            "shell <command>, clear"
+        )
+        self.exploit_console.insert('end', help_text + "\n", 'dim')
+
+    def _handle_exploit_set(self, args: List[str]):
+        """Set existing exploit option fields from console input."""
+        if len(args) < 2:
+            self._exploit_log("Usage: set RHOSTS <host> | set RPORT <port>", "warning")
+            return
+
+        key = args[0].lower()
+        value = ' '.join(args[1:]).strip()
+        if key in {'rhosts', 'rhost', 'target'}:
+            self.exploit_rhost_var.set(value)
+            self._exploit_log(f"RHOSTS => {value}", "success")
+        elif key in {'rport', 'port'}:
+            self.exploit_rport_var.set(value)
+            self._exploit_log(f"RPORT => {value}", "success")
+        else:
+            self._exploit_log(f"Unknown option: {args[0]}", "warning")
+
+    def _handle_exploit_show(self, args: List[str]):
+        """Show current exploit-console state."""
+        subject = args[0].lower() if args else 'options'
+        if subject in {'options', 'opts'}:
+            module = 'none'
+            if self.exploit_framework and self.exploit_framework.current_module:
+                module = getattr(self.exploit_framework.current_module, 'id', 'selected')
+            self._exploit_log(f"MODULE={module}", "info")
+            self._exploit_log(f"RHOSTS={self.exploit_rhost_var.get() or self.target_entry.get() or '(unset)'}", "info")
+            self._exploit_log(f"RPORT={self.exploit_rport_var.get() or '(unset)'}", "info")
+        elif subject == 'agents':
+            self._list_agents_in_exploit_console()
+        else:
+            self._exploit_log(f"Unknown show target: {subject}", "warning")
+
+    def _list_agents_in_exploit_console(self):
+        """Mirror current C2 agent list into the exploit console."""
+        if not self.c2_manager:
+            self._exploit_log("C2 manager not available", "warning")
+            return
+        agents = self.c2_manager.list_agents()
+        if not agents:
+            self._exploit_log("No agents registered", "info")
+            return
+        for agent in agents:
+            self._exploit_log(
+                f"{agent.get('id')} | {agent.get('username', '?')}@{agent.get('hostname', '?')} | {agent.get('status', '?')}",
+                "info"
+            )
+
+    def _interact_agent_from_exploit_console(self, args: List[str]):
+        """Select an agent for later shell/module commands."""
+        if not args:
+            self._exploit_log("Usage: interact <agent_id>", "warning")
+            return
+        if not self.c2_manager:
+            self._exploit_log("C2 manager not available", "warning")
+            return
+        agent_id = args[0]
+        self.c2_manager.interact(agent_id)
+        self._exploit_log(f"Interacting with agent {agent_id}", "success")
+        if hasattr(self, 'c2_console'):
+            self._c2_log(f"Interacting with agent {agent_id}", "success")
+
+    def _agent_shell_from_exploit_console(self, args: List[str]):
+        """Queue an agent shell command through the existing C2 manager."""
+        if not args:
+            self._exploit_log("Usage: shell <command>", "warning")
+            return
+        if not self.c2_manager or not self.c2_manager.current_agent:
+            self._exploit_log("No agent selected. Use: interact <agent_id>", "warning")
+            return
+        task_id = self.c2_manager.shell(self.c2_manager.current_agent.id, ' '.join(args))
+        self._exploit_log(f"Agent command queued: {task_id}", "info")
+        if hasattr(self, 'c2_console'):
+            self._c2_log(f"Command queued from exploit console: {task_id}", "info")
 
     # C2 helper methods
     def _populate_post_modules(self):
@@ -2735,7 +2979,8 @@ class PurpleSuiteGUI:
             ('6', 'LATERAL', 'Lateral movement and pivoting from existing session', 'lateral'),
         ]
 
-        for num, name, desc, _ in options:
+        selected_scan_type = self.flow_state.get('scan_type', 'syn')
+        for num, name, desc, scan_type in options:
             self.console.insert('end', f"  [{num}] ", 'option')
             color = 'selected' if num == '1' else 'cyan' if num == '2' else 'info'
             self.console.insert('end', f"{name:<12}", color)
@@ -2806,22 +3051,27 @@ class PurpleSuiteGUI:
             ('6', 'IDLE/ZOMBIE', 'IPID-based scan using zombie host', 'idle'),
             ('7', 'UDP SCAN', 'Scan UDP ports (slower)', 'udp'),
             ('8', 'ACK SCAN', 'Map firewall rules', 'ack'),
+            ('9', 'FULL SCAN', 'Run every scan mode and merge service findings', 'full'),
         ]
 
         for num, name, desc, _ in options:
-            marker = '◉' if num == '1' else '○'
+            marker = '[x]' if scan_type == selected_scan_type else '[ ]'
             self.console.insert('end', f"  [{num}] {marker} ", 'option')
-            self.console.insert('end', f"{name:<14}", 'selected' if num == '1' else 'info')
+            self.console.insert('end', f"{name:<14}", 'selected' if scan_type == selected_scan_type else 'info')
             self.console.insert('end', f" {desc}\n", 'desc')
 
-        raw_status = "AVAILABLE" if RAW_PACKET_AVAILABLE else "REQUIRES ADMIN"
-        raw_color = 'success' if RAW_PACKET_AVAILABLE else 'warning'
+        raw_admin = bool(raw_packet_is_admin and raw_packet_is_admin()) if RAW_PACKET_AVAILABLE else False
+        raw_status = "AVAILABLE" if raw_admin else "INSTALLED, ADMIN NEEDED" if RAW_PACKET_AVAILABLE else "NOT INSTALLED"
+        raw_color = 'success' if raw_admin else 'warning'
         self.console.insert('end', f"\n  Raw Packet Engine: ", 'dim')
         self.console.insert('end', f"{raw_status}\n", raw_color)
 
         self.console.insert('end', "\n  ", 'dim')
         self.console.insert('end', "DEFAULT: 1 (TCP SYN)", 'selected')
-        self.console.insert('end', " - Best balance of speed and stealth\n\n", 'dim')
+        self.console.insert('end', " - Best balance of speed and stealth\n", 'dim')
+        self.console.insert('end', "  ", 'dim')
+        self.console.insert('end', "FULL: 9", 'selected')
+        self.console.insert('end', " - Executes all feasible modes; skips modes that need missing inputs\n\n", 'dim')
         self.console.see('end')
 
     def _show_stealth_step(self):
@@ -2914,7 +3164,7 @@ class PurpleSuiteGUI:
         config = [
             ('Target', self.flow_state['target']),
             ('Attack Type', self.flow_state['attack_type'].upper().replace('_', ' ')),
-            ('Scan Type', self.flow_state['scan_type'].upper()),
+            ('Scan Type', format_scan_type_label(self.flow_state['scan_type'])),
             ('Stealth Profile', self.flow_state['stealth_profile'].upper()),
             ('OS Fingerprint', 'ON' if self.flow_state['os_fingerprint'] else 'OFF'),
             ('CVSS Priority', 'ON' if self.flow_state['cvss_priority'] else 'OFF'),
@@ -3074,14 +3324,14 @@ class PurpleSuiteGUI:
 
     def _process_scan_type(self, user_input):
         """Process scan type selection"""
-        types = {'1': 'syn', '2': 'connect', '3': 'fin', '4': 'xmas', '5': 'null', '6': 'idle', '7': 'udp', '8': 'ack', '': 'syn'}
+        types = {'1': 'syn', '2': 'connect', '3': 'fin', '4': 'xmas', '5': 'null', '6': 'idle', '7': 'udp', '8': 'ack', '9': 'full', '': 'syn'}
         if user_input in types:
             self.flow_state['scan_type'] = types[user_input]
-            self.console.insert('end', f"  → Scan Type: {types[user_input].upper()}\n", 'success')
+            self.console.insert('end', f"  -> Scan Type: {format_scan_type_label(types[user_input])}\n", 'success')
             self.flow_state['step'] = 4
             self._show_flow_step()
         else:
-            self.console.insert('end', "  [!] Invalid option. Enter 1-8 or press ENTER for default.\n", 'warning')
+            self.console.insert('end', "  [!] Invalid option. Enter 1-9 or press ENTER for default.\n", 'warning')
 
     def _process_stealth(self, user_input):
         """Process stealth profile selection"""
@@ -3180,6 +3430,7 @@ class PurpleSuiteGUI:
 
         self.console.insert('end', f"  [*] Target: {target}\n", 'info')
         self.console.insert('end', f"  [*] Mode: {attack_type.upper().replace('_', ' ')}\n", 'info')
+        self.console.insert('end', f"  [*] Scan: {format_scan_type_label(self.flow_state['scan_type'])}\n", 'cyan')
         self.console.insert('end', f"  [*] Stealth: {self.flow_state['stealth_profile'].upper()}\n", 'purple')
         self.console.see('end')
 
@@ -3197,6 +3448,8 @@ class PurpleSuiteGUI:
             'os_fingerprint': self.flow_state['os_fingerprint'],
             'cvss_priority': self.flow_state['cvss_priority'],
             'scan_type': self.flow_state['scan_type'],
+            'all_scan_modes': self.flow_state['scan_type'] == 'full',
+            'scan_modes': FULL_SCAN_MODES if self.flow_state['scan_type'] == 'full' else [self.flow_state['scan_type']],
             'auto_persist': attack_type == 'full_chain',  # Enable persistence for full chain
             'auto_lateral': attack_type == 'full_chain',  # Enable lateral movement for full chain
         }
@@ -3261,6 +3514,9 @@ class PurpleSuiteGUI:
             'ghost': flags.get('ghost', False),
             'network': flags.get('network', False),
             'os_fingerprint': flags.get('os_fingerprint', True),
+            'scan_type': flags.get('scan_type', 'syn'),
+            'all_scan_modes': flags.get('all_scan_modes', False),
+            'scan_modes': flags.get('scan_modes', [flags.get('scan_type', 'syn')]),
             'auto_exploit': False,  # Explicitly disabled
         }
 
@@ -3644,7 +3900,7 @@ class PurpleSuiteGUI:
         self.session_info.insert('end', "─" * 35 + "\n")
         self.session_info.insert('end', f"Target:   {self.flow_state['target'] or 'Not set'}\n")
         self.session_info.insert('end', f"Mode:     {self.flow_state['attack_type'].upper()}\n")
-        self.session_info.insert('end', f"Scan:     {self.flow_state['scan_type'].upper()}\n")
+        self.session_info.insert('end', f"Scan:     {format_scan_type_label(self.flow_state['scan_type'])}\n")
         self.session_info.insert('end', f"Stealth:  {self.flow_state['stealth_profile'].upper()}\n")
 
     def _on_topo_node_selected(self, event):
@@ -3666,6 +3922,8 @@ class PurpleSuiteGUI:
             'timing': None,
             'version_scan': False,
             'syn_scan': False,
+            'scan_type': None,
+            'scan_modes': None,
             'passive': False,
             'dns': False,
             'whois': False,
@@ -3696,6 +3954,24 @@ class PurpleSuiteGUI:
                 flags['version_scan'] = True
             elif arg in ['-sS', '--syn']:
                 flags['syn_scan'] = True
+                flags['scan_type'] = 'syn'
+            elif arg in ['-sT', '--connect']:
+                flags['scan_type'] = 'connect'
+            elif arg in ['-sF', '--fin']:
+                flags['scan_type'] = 'fin'
+            elif arg in ['-sX', '--xmas']:
+                flags['scan_type'] = 'xmas'
+            elif arg in ['-sN', '--null']:
+                flags['scan_type'] = 'null'
+            elif arg in ['-sU', '--udp']:
+                flags['scan_type'] = 'udp'
+            elif arg in ['-sA', '--ack']:
+                flags['scan_type'] = 'ack'
+            elif arg in ['--idle']:
+                flags['scan_type'] = 'idle'
+            elif arg in ['--full', '--full-scan', '--all-modes']:
+                flags['scan_type'] = 'full'
+                flags['scan_modes'] = FULL_SCAN_MODES
             elif arg in ['-p', '--passive']:
                 flags['passive'] = True
             elif arg in ['-d', '--dns']:
@@ -4073,11 +4349,23 @@ class PurpleSuiteGUI:
                 self.console.insert('end', "    ├─ Service version detection: ON\n", 'dim')
             if flags.get('syn_scan'):
                 self.console.insert('end', "    ├─ SYN stealth scan: ON\n", 'dim')
+            if flags.get('scan_type'):
+                self.console.insert('end', f"    ├─ Scan type: {format_scan_type_label(flags['scan_type'])}\n", 'dim')
             if flags.get('aggressive'):
                 self.console.insert('end', "    ├─ Aggressive mode: ON\n", 'dim')
             if flags.get('timing'):
                 self.console.insert('end', f"    ├─ Timing: T{flags['timing']}\n", 'dim')
-            self.start_full_scan(quick=not flags.get('aggressive'))
+            if self.orchestrator:
+                self._run_orchestrated_scan(current_target, {
+                    **flags,
+                    'auto_exploit': False,
+                    'auto_lateral': False,
+                    'auto_persist': False,
+                    'scan_type': flags.get('scan_type') or 'connect',
+                    'scan_modes': flags.get('scan_modes'),
+                })
+            else:
+                self.start_full_scan(quick=not flags.get('aggressive'))
 
         # VULNERABILITY COMMANDS
         elif command == 'vulns':
@@ -4485,8 +4773,8 @@ class PurpleSuiteGUI:
         if ' ' in current:
             base = current.rsplit(' ', 1)[0]
             partial = current.rsplit(' ', 1)[1] if current.endswith(' ') == False else ''
-            flags = ['-g', '-v', '-A', '-sV', '-sS', '-p', '-n', '-T0', '-T1', '-T2', '-T3', '-T4', '-T5',
-                    '-a', '-c', '-e', '-j', '-o', '-f', '--ghost', '--verbose', '--aggressive', '--network']
+            flags = ['-g', '-v', '-A', '-sV', '-sS', '-sT', '-sF', '-sX', '-sN', '-sU', '-sA', '-p', '-n', '-T0', '-T1', '-T2', '-T3', '-T4', '-T5',
+                    '-a', '-c', '-e', '-j', '-o', '-f', '--ghost', '--verbose', '--aggressive', '--network', '--full', '--full-scan', '--all-modes']
             matches = [f for f in flags if f.startswith(partial)]
             if len(matches) == 1:
                 self.cmd_input_var.set(f"{base} {matches[0]}")
@@ -5033,8 +5321,10 @@ For detailed documentation, click the buttons below.
                 state = self.orchestrator.run_full_pipeline(
                     target,
                     auto_exploit=auto_exploit,
-                    auto_lateral=False,
-                    auto_persist=False
+                    auto_lateral=flags.get('auto_lateral', False),
+                    auto_persist=flags.get('auto_persist', False),
+                    scan_type=flags.get('scan_type', 'syn'),
+                    scan_modes=flags.get('scan_modes')
                 )
 
                 # Transfer orchestrator results to scan_data for GUI compatibility
@@ -5163,6 +5453,8 @@ For detailed documentation, click the buttons below.
         self.log(f"    CVEs identified:     {summary.get('total_cves', 0)}", 'dim')
         self.log(f"    Exploits matched:    {summary.get('total_exploits', 0)}", 'dim')
         self.log(f"    Attack paths:        {summary.get('attack_paths', 0)}", 'dim')
+        if summary.get('scan_mode_count'):
+            self.log(f"    Scan modes run:      {summary.get('scan_mode_count', 0)}", 'dim')
 
         # Risk breakdown
         critical = summary.get('critical_hosts', 0)

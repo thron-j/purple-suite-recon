@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import sys
 import os
+import socket
 
 # Add module paths for imports
 _current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -84,6 +85,8 @@ HEADER_AUDITOR_AVAILABLE = False
 EMAIL_SECURITY_AVAILABLE = False
 RATE_LIMITER_AVAILABLE = False
 CLOUD_MAPPER_AVAILABLE = False
+THREAT_INTEL_AVAILABLE = False
+RAW_PACKET_AVAILABLE = False
 
 try:
     from modules.cors_scanner import CORSScanner
@@ -126,6 +129,23 @@ try:
     CLOUD_MAPPER_AVAILABLE = True
 except ImportError:
     CloudMapper = None
+
+try:
+    from modules.raw_packet_engine import RawPacketEngine, IdleScanInfo
+    RAW_PACKET_AVAILABLE = True
+except ImportError:
+    try:
+        from raw_packet_engine import RawPacketEngine, IdleScanInfo
+        RAW_PACKET_AVAILABLE = True
+    except ImportError:
+        RawPacketEngine = None
+        IdleScanInfo = None
+
+try:
+    from modules.threat_intel import ThreatIntelEnricher
+    THREAT_INTEL_AVAILABLE = True
+except ImportError:
+    ThreatIntelEnricher = None
 
 # === ADVANCED KILL CHAIN MODULES ===
 # Exploitation modules
@@ -753,6 +773,9 @@ EXPLOIT_CAPABILITIES = {
     'impact': 'Destructive capability',
 }
 
+FULL_SCAN_MODES = ['syn', 'connect', 'fin', 'xmas', 'null', 'idle', 'udp', 'ack']
+RAW_SCAN_MODES = {'syn', 'fin', 'xmas', 'null', 'udp', 'ack'}
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # POLICY ENGINE - Strategy Knobs & Constraints
@@ -1080,6 +1103,9 @@ class Orchestrator:
         self.stealth_mode = stealth_mode
         self.stealth_config = STEALTH_PROFILES.get(stealth_mode, STEALTH_PROFILES['normal'])
         self.state = PipelineState()
+        self.active_scan_type = 'connect'
+        self.active_scan_modes = ['connect']
+        self.active_zombie_host = None
         self.callbacks: Dict[str, List[Callable]] = {
             'on_host_discovered': [],
             'on_cve_found': [],
@@ -1231,6 +1257,14 @@ class Orchestrator:
         if CLOUD_MAPPER_AVAILABLE and CloudMapper:
             try:
                 self.cloud_mapper = CloudMapper()
+            except Exception:
+                pass
+
+        # Passive threat-intelligence enrichment (Shodan, OTX, VT, GitHub, etc.)
+        self.threat_intel = None
+        if THREAT_INTEL_AVAILABLE and ThreatIntelEnricher:
+            try:
+                self.threat_intel = ThreatIntelEnricher.from_default_config()
             except Exception:
                 pass
 
@@ -1563,7 +1597,9 @@ class Orchestrator:
         self._stop_flag = True
 
     def run_full_pipeline(self, target: str, auto_exploit: bool = False,
-                          auto_lateral: bool = False, auto_persist: bool = False) -> PipelineState:
+                          auto_lateral: bool = False, auto_persist: bool = False,
+                          scan_type: str = 'connect',
+                          scan_modes: Optional[List[str]] = None) -> PipelineState:
         """
         Run the complete intelligent pipeline.
 
@@ -1572,10 +1608,19 @@ class Orchestrator:
             auto_exploit: Automatically exploit discovered vulnerabilities
             auto_lateral: Automatically attempt lateral movement
             auto_persist: Automatically establish persistence
+            scan_type: Selected scan mode, or 'full' to run all modes
+            scan_modes: Optional explicit scan mode list from the GUI
         """
         self._stop_flag = False
         self.state = PipelineState()
         self.state.target = target  # Store target for loot export
+        self.active_scan_type = str(scan_type or 'connect').lower()
+        self.active_scan_modes = self._normalize_scan_modes(self.active_scan_type, scan_modes)
+        self.state.unified_risk_report['scan_configuration'] = {
+            'scan_type': self.active_scan_type,
+            'scan_modes': self.active_scan_modes,
+            'all_scan_modes': self.active_scan_type == 'full' or len(self.active_scan_modes) > 1,
+        }
 
         try:
             # Phase 1: Reconnaissance
@@ -1637,6 +1682,7 @@ class Orchestrator:
             'js_secrets': [],
             'emails': [],
             'takeover_risks': [],
+            'threat_intel': {},
         }
 
         # DNS Enumeration (via deep_scanner)
@@ -1716,10 +1762,268 @@ class Orchestrator:
             except Exception:
                 pass
 
+        # Passive Threat Intelligence Enrichment
+        threat_intel_module = self.modules.get('threat_intel') or self.threat_intel
+        if threat_intel_module:
+            try:
+                intel_targets = self._build_threat_intel_targets(target, recon_results)
+                recon_results['threat_intel'] = {
+                    'key_status': threat_intel_module.key_status() if hasattr(threat_intel_module, 'key_status') else {},
+                    'results': threat_intel_module.enrich_many(intel_targets, limit=25)
+                    if hasattr(threat_intel_module, 'enrich_many')
+                    else [],
+                }
+            except Exception as e:
+                recon_results['threat_intel'] = {'error': str(e)[:200]}
+
         # Store recon in state
         self.state.unified_risk_report['recon'] = recon_results
         self.state.progress = 15
         self._emit('on_phase_complete', {'phase': 'recon', 'results': recon_results})
+
+    def _build_threat_intel_targets(self, target: str, recon_results: Dict[str, Any]) -> List[str]:
+        """Build a bounded, de-duplicated passive-intel target list."""
+        targets: List[str] = [target]
+
+        for entry in recon_results.get('subdomains', []) or []:
+            if isinstance(entry, str):
+                targets.append(entry)
+            elif isinstance(entry, dict):
+                targets.extend([
+                    entry.get('host', ''),
+                    entry.get('hostname', ''),
+                    entry.get('domain', ''),
+                    entry.get('name', ''),
+                ])
+
+        for entry in recon_results.get('dns', []) or []:
+            if isinstance(entry, str):
+                targets.append(entry)
+            elif isinstance(entry, dict):
+                targets.extend([
+                    entry.get('ip', ''),
+                    entry.get('value', ''),
+                    entry.get('host', ''),
+                    entry.get('hostname', ''),
+                ])
+
+        seen = set()
+        cleaned: List[str] = []
+        for value in targets:
+            normalized = str(value or '').strip().strip('.')
+            if not normalized or normalized in seen:
+                continue
+            seen.add(normalized)
+            cleaned.append(normalized)
+            if len(cleaned) >= 25:
+                break
+        return cleaned
+
+    def _normalize_scan_modes(self, scan_type: str = 'connect',
+                              scan_modes: Optional[List[str]] = None) -> List[str]:
+        """Resolve wizard scan selection into an ordered list of executable modes."""
+        if scan_modes:
+            requested = [str(mode or '').lower().strip() for mode in scan_modes]
+        elif str(scan_type or '').lower() == 'full':
+            requested = FULL_SCAN_MODES
+        else:
+            requested = [str(scan_type or 'connect').lower().strip()]
+
+        normalized = []
+        for mode in requested:
+            if mode == 'full':
+                for full_mode in FULL_SCAN_MODES:
+                    if full_mode not in normalized:
+                        normalized.append(full_mode)
+            elif mode in FULL_SCAN_MODES and mode not in normalized:
+                normalized.append(mode)
+
+        return normalized or ['connect']
+
+    def _scan_ports_for_modes(self, scanner: Any) -> List[int]:
+        """Use the scanner's full port set so all packet modes test the same surface."""
+        ports = getattr(scanner, 'FULL_PORTS', None) or getattr(scanner, 'COMMON_PORTS', None)
+        if not ports:
+            return [21, 22, 25, 53, 80, 110, 139, 143, 443, 445, 587, 993, 995, 1433, 3306, 3389, 5432, 5900, 6379, 8080]
+        return sorted({int(port) for port in ports if isinstance(port, int) or str(port).isdigit()})
+
+    def _safe_resolve_scan_target(self, target: str) -> str:
+        """Resolve domains for raw packet modes; return the original IP on failure."""
+        try:
+            return socket.gethostbyname(target)
+        except Exception:
+            return target
+
+    def _service_name_for_port(self, scanner: Any, port: int, protocol: str = 'tcp') -> str:
+        service_map = getattr(scanner, 'PORT_SERVICE_MAP', {}) or {}
+        if protocol == 'udp' and port == 53:
+            return 'dns'
+        return service_map.get(port, 'unknown')
+
+    def _raw_state_value(self, value: Any) -> str:
+        if hasattr(value, 'value'):
+            return str(value.value)
+        return str(value or '').lower()
+
+    def _raw_result_to_dict(self, result: Any, mode: str, scanner: Any) -> Dict[str, Any]:
+        data = asdict(result) if hasattr(result, '__dataclass_fields__') else dict(result or {})
+        port = int(data.get('port') or 0)
+        state = self._raw_state_value(data.get('state'))
+        protocol = 'udp' if mode == 'udp' else 'tcp'
+        scan_type = data.get('scan_type')
+        data['scan_type'] = scan_type.value if hasattr(scan_type, 'value') else str(scan_type or mode)
+        data['state'] = state
+        data['protocol'] = protocol
+        data['service'] = self._service_name_for_port(scanner, port, protocol)
+        return data
+
+    def _merge_services(self, existing: List[Dict[str, Any]], additions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Merge service rows by protocol/port without overwriting richer banners."""
+        merged: Dict[tuple, Dict[str, Any]] = {}
+        for service in list(existing or []) + list(additions or []):
+            if not isinstance(service, dict):
+                continue
+            port = service.get('port')
+            protocol = service.get('protocol', 'tcp')
+            if port is None:
+                continue
+            key = (protocol, int(port))
+            if key not in merged:
+                merged[key] = dict(service)
+                continue
+            current = merged[key]
+            for field, value in service.items():
+                if value and not current.get(field):
+                    current[field] = value
+        return sorted(merged.values(), key=lambda item: (str(item.get('protocol', 'tcp')), int(item.get('port') or 0)))
+
+    def _run_deep_service_scan(self, scanner: Any, target: str) -> Dict[str, Any]:
+        """Run the existing TCP service/version scan once for authoritative services."""
+        result = scanner.deep_scan(target, scan_type='full', verbose=True)
+        if hasattr(result, '__dataclass_fields__'):
+            result = asdict(result)
+        return result if isinstance(result, dict) else {}
+
+    def _run_raw_scan_mode(self, mode: str, raw_target: str, ports: List[int],
+                           scanner: Any) -> Dict[str, Any]:
+        """Run one raw packet mode and return normalized telemetry."""
+        mode_result: Dict[str, Any] = {
+            'mode': mode,
+            'status': 'skipped',
+            'reason': '',
+            'ports_requested': len(ports),
+            'ports_observed': 0,
+            'open_or_unfiltered': 0,
+            'results': [],
+        }
+
+        if mode == 'connect':
+            mode_result.update({'status': 'completed', 'reason': 'covered by deep TCP connect service scan'})
+            return mode_result
+
+        if mode == 'idle':
+            mode_result['reason'] = 'idle/zombie scan requires a configured zombie host'
+            return mode_result
+
+        if mode not in RAW_SCAN_MODES:
+            mode_result['reason'] = 'unsupported scan mode'
+            return mode_result
+
+        if not RAW_PACKET_AVAILABLE or RawPacketEngine is None:
+            mode_result['reason'] = 'raw packet engine is not installed'
+            return mode_result
+
+        engine = RawPacketEngine()
+        try:
+            if not getattr(engine, 'admin_mode', False):
+                mode_result['reason'] = 'administrator privileges required for raw packet mode'
+                return mode_result
+
+            scan_func = getattr(engine, f'{mode}_scan', None)
+            if not scan_func:
+                mode_result['reason'] = f'{mode} scan is not implemented by raw packet engine'
+                return mode_result
+
+            raw_results = scan_func(raw_target, ports)
+            normalized = [self._raw_result_to_dict(item, mode, scanner) for item in raw_results]
+            interesting = [
+                item for item in normalized
+                if item.get('state') in {'open', 'open|filtered', 'unfiltered'}
+            ]
+            mode_result.update({
+                'status': 'completed',
+                'reason': 'raw packet scan completed',
+                'ports_observed': len(normalized),
+                'open_or_unfiltered': len(interesting),
+                'results': interesting[:250],
+            })
+            return mode_result
+        except Exception as e:
+            mode_result.update({'status': 'error', 'reason': str(e)})
+            return mode_result
+        finally:
+            try:
+                engine.close()
+            except Exception:
+                pass
+
+    def _scan_single_host_with_modes(self, scanner: Any, clean_target: str) -> Optional[Dict[str, Any]]:
+        """Run service detection plus the requested packet modes for one target."""
+        ports = self._scan_ports_for_modes(scanner)
+        modes = list(self.active_scan_modes)
+        scan_report = {
+            'target': clean_target,
+            'scan_type': self.active_scan_type,
+            'modes_requested': modes,
+            'ports_requested': len(ports),
+            'raw_packet_available': RAW_PACKET_AVAILABLE,
+            'raw_packet_admin': False,
+            'mode_results': [],
+        }
+
+        result = self._run_deep_service_scan(scanner, clean_target)
+        if not result:
+            result = {
+                'target': clean_target,
+                'ip': self._safe_resolve_scan_target(clean_target),
+                'timestamp': datetime.now().isoformat(),
+                'services': [],
+                'os_fingerprint': {},
+                'scan_time': 0,
+            }
+
+        raw_target = self._safe_resolve_scan_target(clean_target)
+        for mode in modes:
+            mode_result = self._run_raw_scan_mode(mode, raw_target, ports, scanner)
+            scan_report['mode_results'].append(mode_result)
+            if mode_result.get('status') == 'completed' and mode in RAW_SCAN_MODES:
+                additions = []
+                for item in mode_result.get('results', []):
+                    if item.get('state') not in {'open', 'open|filtered'}:
+                        continue
+                    additions.append({
+                        'port': item.get('port'),
+                        'service': item.get('service', 'unknown'),
+                        'version': '',
+                        'banner': '',
+                        'state': item.get('state'),
+                        'protocol': item.get('protocol', 'tcp'),
+                        'risk': 0,
+                        'scan_type': item.get('scan_type', mode),
+                    })
+                result['services'] = self._merge_services(result.get('services', []), additions)
+
+        if RAW_PACKET_AVAILABLE and RawPacketEngine is not None:
+            try:
+                probe_engine = RawPacketEngine()
+                scan_report['raw_packet_admin'] = bool(getattr(probe_engine, 'admin_mode', False))
+                probe_engine.close()
+            except Exception:
+                scan_report['raw_packet_admin'] = False
+
+        result['scan_modes'] = scan_report
+        self.state.unified_risk_report.setdefault('scan_modes', []).append(scan_report)
+        return result
 
     def _phase_scanning(self, target: str):
         """Phase 2: Port Scanning & Service Detection"""
@@ -1750,9 +2054,7 @@ class Orchestrator:
             else:
                 # Single host scan
                 try:
-                    result = scanner.deep_scan(clean_target, scan_type='full', verbose=True)
-                    if hasattr(result, '__dataclass_fields__'):
-                        result = asdict(result)
+                    result = self._scan_single_host_with_modes(scanner, clean_target)
                     if result.get('services'):
                         hosts.append(result)
                         self._emit('on_scan_progress', {'target': clean_target, 'services': len(result.get('services', []))})
@@ -3078,6 +3380,55 @@ class Orchestrator:
             'attack_graph_nodes': len(self.attack_graph.nodes),
             'attack_graph_edges': len(self.attack_graph.edges),
         }
+        scan_reports = report.get('scan_modes', [])
+        if scan_reports:
+            completed_modes = {
+                mode_result.get('mode')
+                for scan_report in scan_reports
+                for mode_result in scan_report.get('mode_results', [])
+                if isinstance(mode_result, dict) and mode_result.get('status') == 'completed'
+            }
+            skipped_modes = [
+                {
+                    'mode': mode_result.get('mode'),
+                    'reason': mode_result.get('reason'),
+                }
+                for scan_report in scan_reports
+                for mode_result in scan_report.get('mode_results', [])
+                if isinstance(mode_result, dict) and mode_result.get('status') in {'skipped', 'error'}
+            ]
+            report['summary']['scan_mode_count'] = len(completed_modes)
+            report['summary']['scan_modes_completed'] = sorted(completed_modes)
+            report['summary']['scan_modes_skipped'] = skipped_modes[:25]
+        threat_intel_results = (
+            report.get('recon', {})
+            .get('threat_intel', {})
+            .get('results', [])
+            if isinstance(report.get('recon', {}), dict)
+            else []
+        )
+        if threat_intel_results:
+            report['summary']['threat_intel_indicators'] = len(threat_intel_results)
+            report['summary']['max_threat_intel_score'] = max(
+                int(item.get('risk_score') or 0)
+                for item in threat_intel_results
+                if isinstance(item, dict)
+            )
+            report['threat_intel_top'] = sorted(
+                [
+                    {
+                        'indicator': item.get('indicator'),
+                        'indicator_type': item.get('indicator_type'),
+                        'risk_score': item.get('risk_score'),
+                        'tags': item.get('tags', [])[:8],
+                        'recommendations': item.get('recommendations', [])[:3],
+                    }
+                    for item in threat_intel_results
+                    if isinstance(item, dict)
+                ],
+                key=lambda item: int(item.get('risk_score') or 0),
+                reverse=True,
+            )[:10]
 
         # Top risks
         sorted_hosts = sorted(self.state.hosts.items(), key=lambda x: x[1].risk_score, reverse=True)

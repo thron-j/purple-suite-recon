@@ -46,6 +46,33 @@ python main.py
 
 GUI: `python purple_suite_gui.py`.
 
+## Passive Intel Integrations
+
+Purple Suite can enrich authorized targets with passive third-party intelligence
+without touching exploit modules:
+
+- Shodan: exposed services, ports, known vuln metadata
+- AlienVault OTX: pulses, tags, reputation context
+- VirusTotal: domain/IP/URL reputation and analysis stats
+- GitHub code search: public code references to the target
+- SecurityTrails, URLScan, AbuseIPDB, GreyNoise, Censys when keys are present
+
+Keys are loaded from environment variables first, then from
+`PURPLE_SUITE_SECRETS_FILE`, `API_KEYS_BACKUP_FILE`, or `E:\api_keys_backup.txt`.
+The app reports only whether a key is configured and where it came from; it does
+not print or persist secret values.
+
+Supported environment names include `SHODAN_API_KEY`, `OTX_API_KEY`,
+`ALIENVAULT_OTX_API_KEY`, `VIRUSTOTAL_API_KEY`, `GITHUB_TOKEN`,
+`SECURITYTRAILS_API_KEY`, `URLSCAN_API_KEY`, `ABUSEIPDB_API_KEY`,
+`GREYNOISE_API_KEY`, `CENSYS_API_ID`, and `CENSYS_API_SECRET`.
+
+Standalone passive check:
+
+```bash
+python modules/threat_intel.py example.com
+```
+
 ## Status
 
 Active development. Recon modules are stable; the orchestrator is iterating.
