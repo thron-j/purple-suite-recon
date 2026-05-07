@@ -1564,6 +1564,8 @@ class PurpleSuiteGUI:
 
         self.killchain_canvas = tk.Canvas(killchain_frame, bg='#0a0a12', height=80, highlightthickness=0)
         self.killchain_canvas.pack(fill='x', expand=True)
+        self._killchain_phase = 0
+        self.killchain_canvas.bind('<Configure>', lambda event: self._draw_killchain_progress(self._killchain_phase))
         self._draw_killchain_progress()
 
         # Live Threat Metrics
@@ -1675,10 +1677,11 @@ class PurpleSuiteGUI:
 
     def _draw_killchain_progress(self, phase=0):
         """Draw the kill chain progress visualization"""
+        self._killchain_phase = max(0, int(phase or 0))
         canvas = self.killchain_canvas
         canvas.delete('all')
-        w = canvas.winfo_width() or 800
-        h = 80
+        w = max(canvas.winfo_width(), 720)
+        h = max(canvas.winfo_height(), 80)
 
         phases = [
             ('RECON', '#3b82f6'),
@@ -1691,20 +1694,26 @@ class PurpleSuiteGUI:
             ('PERSIST', '#14b8a6'),
         ]
 
-        box_width = (w - 40) // len(phases)
+        margin = 14
+        gap = 8
+        usable_width = max(w - (margin * 2), 640)
+        box_width = max(66, (usable_width - (gap * (len(phases) - 1))) // len(phases))
+        y1 = max(14, (h - 42) // 2)
+        y2 = y1 + 40
         for i, (name, color) in enumerate(phases):
-            x = 20 + i * box_width
+            x = margin + i * (box_width + gap)
             # Draw box
-            fill = color if i < phase else '#1f2937'
+            fill = color if i < self._killchain_phase else '#1f2937'
             outline = color
-            canvas.create_rectangle(x, 20, x + box_width - 10, 60, fill=fill, outline=outline, width=2)
+            canvas.create_rectangle(x, y1, x + box_width, y2, fill=fill, outline=outline, width=2)
             # Draw text
-            text_color = '#fff' if i < phase else '#6b7280'
-            canvas.create_text(x + (box_width - 10) // 2, 40, text=name, fill=text_color,
+            text_color = '#fff' if i < self._killchain_phase else '#9ca3af'
+            canvas.create_text(x + box_width // 2, y1 + 20, text=name, fill=text_color,
                              font=('Consolas', 8, 'bold'))
             # Draw arrow
             if i < len(phases) - 1:
-                canvas.create_line(x + box_width - 10, 40, x + box_width, 40, fill='#4b5563', width=2, arrow=tk.LAST)
+                canvas.create_line(x + box_width + 1, y1 + 20, x + box_width + gap - 1, y1 + 20,
+                                   fill='#4b5563', width=2, arrow=tk.LAST)
 
     def _create_recon_tab(self):
         """Enhanced Reconnaissance Tab - Intelligence Gathering Center"""
