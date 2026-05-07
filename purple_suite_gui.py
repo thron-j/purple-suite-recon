@@ -2979,8 +2979,7 @@ class PurpleSuiteGUI:
             ('6', 'LATERAL', 'Lateral movement and pivoting from existing session', 'lateral'),
         ]
 
-        selected_scan_type = self.flow_state.get('scan_type', 'syn')
-        for num, name, desc, scan_type in options:
+        for num, name, desc, _ in options:
             self.console.insert('end', f"  [{num}] ", 'option')
             color = 'selected' if num == '1' else 'cyan' if num == '2' else 'info'
             self.console.insert('end', f"{name:<12}", color)
@@ -3054,7 +3053,8 @@ class PurpleSuiteGUI:
             ('9', 'FULL SCAN', 'Run every scan mode and merge service findings', 'full'),
         ]
 
-        for num, name, desc, _ in options:
+        selected_scan_type = self.flow_state.get('scan_type', 'syn')
+        for num, name, desc, scan_type in options:
             marker = '[x]' if scan_type == selected_scan_type else '[ ]'
             self.console.insert('end', f"  [{num}] {marker} ", 'option')
             self.console.insert('end', f"{name:<14}", 'selected' if scan_type == selected_scan_type else 'info')
