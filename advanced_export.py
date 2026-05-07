@@ -95,6 +95,7 @@ class AdvancedExporter:
     def _build_executive_pdf(self, story, styles, heading_style):
         """Build executive summary PDF section"""
         from reportlab.lib import colors
+        from reportlab.lib.units import inch
         from reportlab.platypus import Table, TableStyle, Paragraph, Spacer
         from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
@@ -110,7 +111,7 @@ class AdvancedExporter:
             [str(len(self.hosts)), str(total), str(critical), str(high)]
         ]
 
-        summary_table = Table(summary_data, colWidths=[1.5*65, 1.5*65, 1.5*65, 1.5*65])
+        summary_table = Table(summary_data, colWidths=[1.5*inch, 1.5*inch, 1.5*inch, 1.5*inch])
         summary_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#7c3aed')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -136,6 +137,7 @@ class AdvancedExporter:
     def _build_technical_pdf(self, story, styles, heading_style):
         """Build technical report PDF section"""
         from reportlab.lib import colors
+        from reportlab.lib.units import inch
         from reportlab.platypus import Table, TableStyle, Paragraph, Spacer
 
         story.append(Paragraph("Technical Report", heading_style))
