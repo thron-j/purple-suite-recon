@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite - C2 & Agents Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1025 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f172a 100%);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid #3b82f6;
+        }
+        header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        header p { color: #8b949e; font-size: 1.2em; }
+
+        .nav {
+            background: #161b22;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .nav h3 { color: #3b82f6; margin-bottom: 15px; font-size: 0.9em; text-transform: uppercase; }
+        .nav-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav a {
+            color: #8b949e;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #21262d;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav a:hover { background: #3b82f6; color: #fff; }
+
+        .section {
+            background: #161b22;
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3b82f6;
+        }
+        .section h2 {
+            color: #fff;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .concept-card {
+            background: #21262d;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #30363d;
+        }
+        .concept-card h3 {
+            color: #3b82f6;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .concept-card p { color: #8b949e; }
+
+        .diagram {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .diagram-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .diagram-box {
+            background: #21262d;
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px 30px;
+            min-width: 150px;
+        }
+        .diagram-box.listener { border-color: #22c55e; }
+        .diagram-box.agent { border-color: #f59e0b; }
+        .diagram-box.target { border-color: #ef4444; }
+        .diagram-arrow {
+            color: #3b82f6;
+            font-size: 2em;
+        }
+        .diagram-label {
+            font-size: 0.8em;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .workflow {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .workflow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #30363d;
+        }
+        .workflow-step:last-child { border-bottom: none; }
+        .step-num {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .step-content h4 { color: #3b82f6; margin-bottom: 8px; }
+        .step-content p { color: #8b949e; margin-bottom: 10px; }
+        .step-cmd {
+            background: #21262d;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            color: #22c55e;
+            display: inline-block;
+        }
+
+        .module-card {
+            background: #21262d;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #30363d;
+        }
+        .module-name {
+            font-family: 'Consolas', monospace;
+            color: #3b82f6;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .module-desc { color: #8b949e; margin-bottom: 15px; }
+        .module-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .module-tag {
+            background: #0d1117;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+        .tag-windows { color: #3b82f6; border: 1px solid #3b82f6; }
+        .tag-linux { color: #22c55e; border: 1px solid #22c55e; }
+        .tag-recon { color: #f59e0b; border: 1px solid #f59e0b; }
+        .tag-creds { color: #ec4899; border: 1px solid #ec4899; }
+        .tag-privesc { color: #ef4444; border: 1px solid #ef4444; }
+
+        .code-block {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+            overflow-x: auto;
+        }
+        .code-block .prompt { color: #3b82f6; }
+        .code-block .cmd { color: #22c55e; }
+        .code-block .output { color: #8b949e; }
+        .code-block .success { color: #22c55e; }
+        .code-block .info { color: #3b82f6; }
+
+        .tip-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+        }
+        .tip-box .icon { font-size: 1.5em; }
+        .tip-box .text { color: #93c5fd; }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+        }
+        .warning-box .text { color: #fca5a5; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th {
+            text-align: left;
+            padding: 12px 15px;
+            background: #0d1117;
+            color: #3b82f6;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #30363d;
+        }
+        tr:hover td { background: rgba(59, 130, 246, 0.1); }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            border-top: 1px solid #30363d;
+            margin-top: 50px;
+        }
+        footer a { color: #3b82f6; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>C2 & AGENTS</h1>
+            <p>Command & Control infrastructure - Empire-style agent management</p>
+        </header>
+
+        <div class="nav">
+            <h3>Quick Navigation</h3>
+            <div class="nav-grid">
+                <a href="#concepts">Key Concepts</a>
+                <a href="#architecture">Architecture</a>
+                <a href="#listeners">Listeners</a>
+                <a href="#agents">Agents</a>
+                <a href="#modules">Post-Exploit Modules</a>
+                <a href="#commands">Commands</a>
+            </div>
+        </div>
+
+        <!-- Key Concepts -->
+        <div class="section" id="concepts">
+            <h2><span>&#128218;</span> Key Concepts</h2>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h3>&#128225; Listener</h3>
+                    <p>A service running on your machine that waits for connections from agents.
+                    Like a phone waiting for calls - agents "call back" to the listener to receive commands.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>&#129302; Agent</h3>
+                    <p>A small program running on a compromised system that connects back to your listener.
+                    Agents receive and execute commands, then report results.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>&#128230; Stager</h3>
+                    <p>A small payload that downloads and runs the full agent. Stagers are small and
+                    easier to deliver; the full agent loads after initial execution.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>&#128736; Module</h3>
+                    <p>Post-exploitation scripts that run on agents. Modules perform tasks like
+                    credential extraction, privilege escalation, and lateral movement.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture -->
+        <div class="section" id="architecture">
+            <h2><span>&#127959;</span> Architecture</h2>
+
+            <div class="diagram">
+                <div class="diagram-row">
+                    <div class="diagram-box">
+                        <strong>Purple Suite</strong>
+                        <div class="diagram-label">Your Machine</div>
+                    </div>
+                </div>
+
+                <div class="diagram-arrow">&#8595;</div>
+
+                <div class="diagram-row">
+                    <div class="diagram-box listener">
+                        <strong>HTTP Listener</strong>
+                        <div class="diagram-label">Port 80/443</div>
+                    </div>
+                    <div class="diagram-box listener">
+                        <strong>HTTPS Listener</strong>
+                        <div class="diagram-label">Encrypted</div>
+                    </div>
+                </div>
+
+                <div class="diagram-arrow">&#8595; Callback</div>
+
+                <div class="diagram-row">
+                    <div class="diagram-box agent">
+                        <strong>Agent 1</strong>
+                        <div class="diagram-label">WIN-PC01</div>
+                    </div>
+                    <div class="diagram-box agent">
+                        <strong>Agent 2</strong>
+                        <div class="diagram-label">SRV-DC01</div>
+                    </div>
+                    <div class="diagram-box agent">
+                        <strong>Agent 3</strong>
+                        <div class="diagram-label">WEB-01</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <div class="icon">&#128161;</div>
+                <div class="text">
+                    <strong>How it works:</strong> After exploitation, an agent is deployed on the target.
+                    The agent connects back to your listener at regular intervals to check for commands.
+                    This "callback" approach allows agents behind firewalls to communicate out.
+                </div>
+            </div>
+        </div>
+
+        <!-- Listeners -->
+        <div class="section" id="listeners">
+            <h2><span>&#128225;</span> Listeners</h2>
+
+            <p style="color: #b0b8c1; margin-bottom: 20px;">
+                Listeners wait for agent connections. Different listener types offer different
+                trade-offs between stealth, reliability, and features.
+            </p>
+
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th>Protocol</th>
+                    <th>Stealth</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e;">http</td>
+                    <td>HTTP</td>
+                    <td>Medium</td>
+                    <td>Standard HTTP listener - blends with web traffic</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e;">https</td>
+                    <td>HTTPS</td>
+                    <td>High</td>
+                    <td>Encrypted HTTPS - harder to inspect</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e;">dns</td>
+                    <td>DNS</td>
+                    <td>Very High</td>
+                    <td>DNS tunneling - very stealthy, slower</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e;">smb</td>
+                    <td>SMB</td>
+                    <td>Internal</td>
+                    <td>SMB named pipes - for internal networks</td>
+                </tr>
+            </table>
+
+            <div class="code-block">
+                <span class="prompt">root@purple:~$</span> <span class="cmd">listeners</span><br>
+                <span class="output">[*] LISTENERS</span><br>
+                <span class="output">ID   Name           Type    Host           Port   Status</span><br>
+                <span class="output">1    http_default   http    0.0.0.0        80     active</span><br>
+                <span class="output">2    https_covert   https   0.0.0.0        443    active</span><br>
+            </div>
+
+            <h3 style="color: #3b82f6; margin: 25px 0 15px;">Creating a Listener</h3>
+            <div class="workflow">
+                <div class="workflow-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h4>Open C2/Agents Tab</h4>
+                        <p>Navigate to the C2/Agents tab in Purple Suite.</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>Click "New Listener"</h4>
+                        <p>Creates a new listener with default settings.</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Start Listener</h4>
+                        <p>Select the listener and click "Start" to begin accepting connections.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agents -->
+        <div class="section" id="agents">
+            <h2><span>&#129302;</span> Agents</h2>
+
+            <p style="color: #b0b8c1; margin-bottom: 20px;">
+                Agents are deployed on compromised systems after successful exploitation.
+                They provide persistent access and execute post-exploitation modules.
+            </p>
+
+            <h3 style="color: #3b82f6; margin: 25px 0 15px;">Agent Properties</h3>
+            <table>
+                <tr>
+                    <th>Property</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">ID</td>
+                    <td>Unique identifier for the agent</td>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">Name</td>
+                    <td>Human-readable name (auto-generated or custom)</td>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">Hostname</td>
+                    <td>Name of the compromised computer</td>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">Username</td>
+                    <td>User context the agent runs under</td>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">Internal IP</td>
+                    <td>Internal network IP address</td>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">OS</td>
+                    <td>Operating system and architecture</td>
+                </tr>
+                <tr>
+                    <td style="color: #f59e0b;">Integrity</td>
+                    <td>Privilege level (Medium, High, SYSTEM)</td>
+                </tr>
+            </table>
+
+            <h3 style="color: #3b82f6; margin: 25px 0 15px;">Interacting with Agents</h3>
+            <div class="code-block">
+                <span class="prompt">root@purple:~$</span> <span class="cmd">sessions</span><br>
+                <span class="output">[*] ACTIVE SESSIONS</span><br>
+                <span class="output">[1] WIN-PC01 (meterpreter)</span><br>
+                <span class="output">[2] SRV-DC01 (meterpreter)</span><br><br>
+
+                <span class="prompt">root@purple:~$</span> <span class="cmd">sessions -i 1</span><br>
+                <span class="success">[*] Interacting with session 1...</span><br><br>
+
+                <span class="prompt">agent@WIN-PC01:~$</span> <span class="cmd">whoami</span><br>
+                <span class="output">WIN-PC01\administrator</span><br>
+            </div>
+        </div>
+
+        <!-- Post-Exploitation Modules -->
+        <div class="section" id="modules">
+            <h2><span>&#128736;</span> Post-Exploitation Modules</h2>
+
+            <p style="color: #b0b8c1; margin-bottom: 20px;">
+                Run these modules on active agents to extract information, escalate privileges,
+                and move laterally through the network.
+            </p>
+
+            <h3 style="color: #3b82f6; margin: 20px 0 15px;">Credential Extraction</h3>
+
+            <div class="module-card">
+                <div class="module-name">post/windows/gather/hashdump</div>
+                <div class="module-desc">
+                    Dumps password hashes from the SAM database. Requires SYSTEM or Administrator privileges.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-windows">Windows</span>
+                    <span class="module-tag tag-creds">Credentials</span>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-name">post/windows/gather/credentials/mimikatz</div>
+                <div class="module-desc">
+                    Uses Mimikatz to extract plaintext passwords, hashes, and Kerberos tickets from memory.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-windows">Windows</span>
+                    <span class="module-tag tag-creds">Credentials</span>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-name">post/multi/gather/firefox_creds</div>
+                <div class="module-desc">
+                    Extracts saved passwords from Firefox browser profiles.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-windows">Windows</span>
+                    <span class="module-tag tag-linux">Linux</span>
+                    <span class="module-tag tag-creds">Credentials</span>
+                </div>
+            </div>
+
+            <h3 style="color: #3b82f6; margin: 30px 0 15px;">Privilege Escalation</h3>
+
+            <div class="module-card">
+                <div class="module-name">post/windows/local/bypassuac</div>
+                <div class="module-desc">
+                    Bypasses User Account Control (UAC) to elevate from Medium to High integrity.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-windows">Windows</span>
+                    <span class="module-tag tag-privesc">PrivEsc</span>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-name">post/linux/local/exploit_suggester</div>
+                <div class="module-desc">
+                    Suggests local privilege escalation exploits based on kernel version.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-linux">Linux</span>
+                    <span class="module-tag tag-privesc">PrivEsc</span>
+                </div>
+            </div>
+
+            <h3 style="color: #3b82f6; margin: 30px 0 15px;">Reconnaissance</h3>
+
+            <div class="module-card">
+                <div class="module-name">post/windows/gather/enum_domain</div>
+                <div class="module-desc">
+                    Enumerates Active Directory domain information including users, groups, and computers.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-windows">Windows</span>
+                    <span class="module-tag tag-recon">Recon</span>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-name">post/multi/gather/ping_sweep</div>
+                <div class="module-desc">
+                    Performs a ping sweep to discover live hosts on the local network.
+                </div>
+                <div class="module-tags">
+                    <span class="module-tag tag-windows">Windows</span>
+                    <span class="module-tag tag-linux">Linux</span>
+                    <span class="module-tag tag-recon">Recon</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commands -->
+        <div class="section" id="commands">
+            <h2><span>&#9000;</span> C2 Commands</h2>
+
+            <table>
+                <tr>
+                    <th>Command</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">sessions</td>
+                    <td>List all active sessions/agents</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">sessions -i &lt;id&gt;</td>
+                    <td>Interact with a specific session</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">sessions -k &lt;id&gt;</td>
+                    <td>Kill/terminate a session</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">shell &lt;cmd&gt;</td>
+                    <td>Run a shell command on the agent</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">extract -a</td>
+                    <td>Extract all credentials from agent</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">hashdump</td>
+                    <td>Dump password hashes</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">persist -m &lt;method&gt;</td>
+                    <td>Establish persistence</td>
+                </tr>
+                <tr>
+                    <td style="color: #22c55e; font-family: monospace;">loot</td>
+                    <td>Display collected credentials</td>
+                </tr>
+            </table>
+
+            <div class="warning-box">
+                <div class="icon">&#9888;</div>
+                <div class="text">
+                    <strong>Important:</strong> Always ensure you have proper authorization before
+                    deploying agents or running post-exploitation modules. Maintain detailed logs
+                    of all actions for your engagement report.
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Purple Suite v4.0 - C2 & Agents Guide</p>
+            <p><a href="index.html">Back to Documentation Home</a> | <a href="EXPLOITS.html">Exploit Framework</a></p>
+        </footer>
+    </div>
+</body>
+</html>

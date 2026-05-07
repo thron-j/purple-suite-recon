@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite - Security Modules Reference</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1025 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #134e4a 100%);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid #14b8a6;
+        }
+        header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #14b8a6, #22c55e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        header p { color: #8b949e; font-size: 1.2em; }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #14b8a6;
+        }
+        .stat-label { color: #6b7280; }
+
+        .nav {
+            background: #161b22;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .nav h3 { color: #14b8a6; margin-bottom: 15px; font-size: 0.9em; text-transform: uppercase; }
+        .nav-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav a {
+            color: #8b949e;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #21262d;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav a:hover { background: #14b8a6; color: #000; }
+
+        .section {
+            background: #161b22;
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            border-left: 5px solid #14b8a6;
+        }
+        .section h2 {
+            color: #fff;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .section-desc {
+            color: #8b949e;
+            margin-bottom: 25px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: #21262d;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #30363d;
+            transition: all 0.3s;
+        }
+        .module-card:hover {
+            border-color: #14b8a6;
+            transform: translateY(-3px);
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .module-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #14b8a6;
+        }
+        .module-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+        .badge-active { background: #22c55e; color: #000; }
+        .badge-passive { background: #3b82f6; color: #fff; }
+        .badge-web { background: #f59e0b; color: #000; }
+        .badge-infra { background: #8b5cf6; color: #fff; }
+
+        .module-desc {
+            color: #8b949e;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .module-features {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+            color: #b0b8c1;
+            font-size: 0.9em;
+        }
+        .feature-item::before {
+            content: ">";
+            color: #14b8a6;
+            font-weight: bold;
+        }
+
+        .phase-timeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .phase-item {
+            background: #21262d;
+            border-radius: 10px;
+            padding: 15px 20px;
+            border: 1px solid #30363d;
+            flex: 1;
+            min-width: 200px;
+        }
+        .phase-num {
+            display: inline-block;
+            background: #14b8a6;
+            color: #000;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        .phase-name { color: #e2e8f0; font-weight: 600; }
+        .phase-modules {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #6b7280;
+        }
+
+        .cve-section {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .cve-section h4 {
+            color: #14b8a6;
+            margin-bottom: 15px;
+        }
+        .cve-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .cve-item {
+            background: #21262d;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+        .cve-critical { color: #ef4444; border-left: 3px solid #ef4444; }
+        .cve-high { color: #f59e0b; border-left: 3px solid #f59e0b; }
+        .cve-medium { color: #3b82f6; border-left: 3px solid #3b82f6; }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            border-top: 1px solid #30363d;
+            margin-top: 50px;
+        }
+        footer a { color: #14b8a6; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SECURITY MODULES</h1>
+            <p>14 specialized modules for comprehensive security testing</p>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value">14</div>
+                    <div class="stat-label">Active Modules</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">182</div>
+                    <div class="stat-label">CVE Signatures</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">100+</div>
+                    <div class="stat-label">Exploit Modules</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Scan Phases</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="nav">
+            <h3>Module Categories</h3>
+            <div class="nav-grid">
+                <a href="#scanning">Scanning</a>
+                <a href="#web">Web Security</a>
+                <a href="#infrastructure">Infrastructure</a>
+                <a href="#intelligence">Threat Intel</a>
+                <a href="#exploitation">Exploitation</a>
+                <a href="#phases">Scan Phases</a>
+            </div>
+        </div>
+
+        <!-- Scanning Modules -->
+        <div class="section" id="scanning">
+            <h2><span>&#128269;</span> Scanning & Reconnaissance</h2>
+            <p class="section-desc">Core modules for information gathering and target enumeration.</p>
+
+            <div class="module-grid">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">DeepScanner</div>
+                        <div class="module-badge badge-active">ACTIVE</div>
+                    </div>
+                    <div class="module-desc">
+                        Primary scanning engine - port scanning, service detection, banner grabbing,
+                        and OS fingerprinting. Supports all stealth modes.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">879 ports in default scan</div>
+                        <div class="feature-item">Service version detection</div>
+                        <div class="feature-item">Banner grabbing</div>
+                        <div class="feature-item">OS fingerprinting</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">AttackSurfaceAnalyzer</div>
+                        <div class="module-badge badge-active">ACTIVE</div>
+                    </div>
+                    <div class="module-desc">
+                        Maps total attack surface, calculates risk scores, identifies pivot points,
+                        and prioritizes targets based on exploitability.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Attack surface mapping</div>
+                        <div class="feature-item">Risk score calculation</div>
+                        <div class="feature-item">Pivot point identification</div>
+                        <div class="feature-item">Lateral movement analysis</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">APIDiscovery</div>
+                        <div class="module-badge badge-passive">PASSIVE</div>
+                    </div>
+                    <div class="module-desc">
+                        Discovers API endpoints, tests authentication, detects versions,
+                        and identifies sensitive data exposure.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Endpoint enumeration</div>
+                        <div class="feature-item">Auth testing (JWT, OAuth, API keys)</div>
+                        <div class="feature-item">Swagger/OpenAPI detection</div>
+                        <div class="feature-item">GraphQL introspection</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">SubdomainTakeover</div>
+                        <div class="module-badge badge-passive">PASSIVE</div>
+                    </div>
+                    <div class="module-desc">
+                        Enumerates subdomains and checks for takeover vulnerabilities
+                        on cloud services (AWS, Azure, GitHub, Heroku, etc.).
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Subdomain enumeration</div>
+                        <div class="feature-item">DNS CNAME analysis</div>
+                        <div class="feature-item">Takeover vulnerability detection</div>
+                        <div class="feature-item">Cloud service fingerprinting</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Web Security Modules -->
+        <div class="section" id="web">
+            <h2><span>&#127760;</span> Web Security</h2>
+            <p class="section-desc">Modules for testing web application security.</p>
+
+            <div class="module-grid">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">SSLAnalyzer</div>
+                        <div class="module-badge badge-web">WEB</div>
+                    </div>
+                    <div class="module-desc">
+                        Comprehensive SSL/TLS analysis - certificate validation, cipher suites,
+                        protocol versions, and known vulnerabilities.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Certificate chain validation</div>
+                        <div class="feature-item">Cipher suite analysis</div>
+                        <div class="feature-item">BEAST, POODLE, Heartbleed checks</div>
+                        <div class="feature-item">TLS 1.3 support detection</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">HeaderAuditor</div>
+                        <div class="module-badge badge-web">WEB</div>
+                    </div>
+                    <div class="module-desc">
+                        Audits HTTP security headers - CSP, HSTS, X-Frame-Options,
+                        and other protective headers.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Content-Security-Policy analysis</div>
+                        <div class="feature-item">HSTS configuration check</div>
+                        <div class="feature-item">Clickjacking protection</div>
+                        <div class="feature-item">Cookie security flags</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">CORSScanner</div>
+                        <div class="module-badge badge-web">WEB</div>
+                    </div>
+                    <div class="module-desc">
+                        Tests CORS configurations for misconfigurations that could
+                        allow cross-origin data theft.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Origin reflection testing</div>
+                        <div class="feature-item">Null origin testing</div>
+                        <div class="feature-item">Subdomain wildcard check</div>
+                        <div class="feature-item">Credential exposure risk</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">WAFDetector</div>
+                        <div class="module-badge badge-web">WEB</div>
+                    </div>
+                    <div class="module-desc">
+                        Detects and fingerprints Web Application Firewalls to
+                        understand protection in place.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">WAF fingerprinting</div>
+                        <div class="feature-item">Cloudflare, Akamai, AWS WAF detection</div>
+                        <div class="feature-item">Bypass technique suggestions</div>
+                        <div class="feature-item">Rate limiting detection</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">RateLimitTester</div>
+                        <div class="module-badge badge-web">WEB</div>
+                    </div>
+                    <div class="module-desc">
+                        Tests rate limiting implementations on endpoints to
+                        identify brute force vulnerabilities.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">Rate limit detection</div>
+                        <div class="feature-item">Bypass testing (headers, IPs)</div>
+                        <div class="feature-item">Account lockout testing</div>
+                        <div class="feature-item">API quota analysis</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">JSAnalyzer</div>
+                        <div class="module-badge badge-web">WEB</div>
+                    </div>
+                    <div class="module-desc">
+                        Analyzes JavaScript files for sensitive data, API keys,
+                        endpoints, and security issues.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">API key detection</div>
+                        <div class="feature-item">Endpoint extraction</div>
+                        <div class="feature-item">Secret pattern matching</div>
+                        <div class="feature-item">Source map analysis</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Infrastructure Modules -->
+        <div class="section" id="infrastructure">
+            <h2><span>&#127959;</span> Infrastructure</h2>
+            <p class="section-desc">Modules for testing network and cloud infrastructure.</p>
+
+            <div class="module-grid">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">CloudMapper</div>
+                        <div class="module-badge badge-infra">INFRA</div>
+                    </div>
+                    <div class="module-desc">
+                        Discovers and maps cloud resources across AWS, Azure, and GCP.
+                        Identifies misconfigurations and public exposures.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">S3 bucket enumeration</div>
+                        <div class="feature-item">Azure blob detection</div>
+                        <div class="feature-item">Public resource identification</div>
+                        <div class="feature-item">IAM misconfiguration detection</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">EmailSecurityChecker</div>
+                        <div class="module-badge badge-infra">INFRA</div>
+                    </div>
+                    <div class="module-desc">
+                        Analyzes email security configurations - SPF, DKIM, DMARC
+                        records and mail server security.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">SPF record validation</div>
+                        <div class="feature-item">DKIM key analysis</div>
+                        <div class="feature-item">DMARC policy check</div>
+                        <div class="feature-item">Mail relay testing</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Intelligence -->
+        <div class="section" id="intelligence">
+            <h2><span>&#128373;</span> Threat Intelligence</h2>
+            <p class="section-desc">CVE matching and vulnerability intelligence modules.</p>
+
+            <div class="module-grid">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">CVEIntel</div>
+                        <div class="module-badge badge-active">ACTIVE</div>
+                    </div>
+                    <div class="module-desc">
+                        Matches discovered services against CVE database with 182 signatures.
+                        Includes recent critical vulnerabilities.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">182 CVE signatures</div>
+                        <div class="feature-item">CVSS scoring</div>
+                        <div class="feature-item">Exploit availability check</div>
+                        <div class="feature-item">Patch status verification</div>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <div class="module-name">ExploitDB</div>
+                        <div class="module-badge badge-active">ACTIVE</div>
+                    </div>
+                    <div class="module-desc">
+                        Maps vulnerabilities to known exploits and provides
+                        exploitation guidance.
+                    </div>
+                    <div class="module-features">
+                        <div class="feature-item">100+ exploit modules</div>
+                        <div class="feature-item">Metasploit module mapping</div>
+                        <div class="feature-item">PoC availability</div>
+                        <div class="feature-item">Reliability scoring</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cve-section">
+                <h4>Notable CVEs in Database</h4>
+                <div class="cve-grid">
+                    <div class="cve-item cve-critical">CVE-2024-3094 (XZ Utils)</div>
+                    <div class="cve-item cve-critical">CVE-2021-44228 (Log4Shell)</div>
+                    <div class="cve-item cve-critical">CVE-2023-4966 (Citrix Bleed)</div>
+                    <div class="cve-item cve-critical">CVE-2017-0144 (EternalBlue)</div>
+                    <div class="cve-item cve-critical">CVE-2019-0708 (BlueKeep)</div>
+                    <div class="cve-item cve-critical">CVE-2021-4034 (PwnKit)</div>
+                    <div class="cve-item cve-high">CVE-2022-0847 (DirtyPipe)</div>
+                    <div class="cve-item cve-high">CVE-2021-34527 (PrintNightmare)</div>
+                    <div class="cve-item cve-high">CVE-2020-1472 (Zerologon)</div>
+                    <div class="cve-item cve-high">CVE-2022-22965 (Spring4Shell)</div>
+                    <div class="cve-item cve-medium">CVE-2021-41773 (Apache Path)</div>
+                    <div class="cve-item cve-medium">CVE-2020-0796 (SMBGhost)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Phases -->
+        <div class="section" id="phases">
+            <h2><span>&#128337;</span> Scan Phases</h2>
+            <p class="section-desc">The 12-phase automated penetration test workflow.</p>
+
+            <div class="phase-timeline">
+                <div class="phase-item">
+                    <span class="phase-num">1</span>
+                    <span class="phase-name">Reconnaissance</span>
+                    <div class="phase-modules">DNS, WHOIS, Subdomains</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">2</span>
+                    <span class="phase-name">Port Scanning</span>
+                    <div class="phase-modules">DeepScanner</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">3</span>
+                    <span class="phase-name">Enumeration</span>
+                    <div class="phase-modules">Service Probing</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">4</span>
+                    <span class="phase-name">Web Security</span>
+                    <div class="phase-modules">SSL, Headers, CORS</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">5</span>
+                    <span class="phase-name">Attack Surface</span>
+                    <div class="phase-modules">AttackSurfaceAnalyzer</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">6</span>
+                    <span class="phase-name">Vulnerability Scan</span>
+                    <div class="phase-modules">CVE Matching</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">7</span>
+                    <span class="phase-name">CVE Intelligence</span>
+                    <div class="phase-modules">CVEIntel</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">8</span>
+                    <span class="phase-name">Exploit Mapping</span>
+                    <div class="phase-modules">ExploitDB</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">9</span>
+                    <span class="phase-name">Exploitation</span>
+                    <div class="phase-modules">Safe Exploits</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">10</span>
+                    <span class="phase-name">Post-Exploitation</span>
+                    <div class="phase-modules">Lateral Movement</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">11</span>
+                    <span class="phase-name">Reporting</span>
+                    <div class="phase-modules">Risk Scoring</div>
+                </div>
+                <div class="phase-item">
+                    <span class="phase-num">12</span>
+                    <span class="phase-name">Finalize</span>
+                    <div class="phase-modules">HTML Report</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Purple Suite v4.0 - Security Modules Reference</p>
+            <p><a href="index.html">Back to Documentation Home</a> | <a href="SCAN_GUIDE.html">Scan Phase Guide</a></p>
+        </footer>
+    </div>
+</body>
+</html>

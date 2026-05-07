@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite v4.0 - README</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a12;
+            --panel: #12121a;
+            --card: #1a1a24;
+            --border: #2a2a3a;
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+            --cyan: #06b6d4;
+            --green: #22c55e;
+            --yellow: #eab308;
+            --orange: #f97316;
+            --red: #ef4444;
+            --pink: #ec4899;
+            --text: #e2e8f0;
+            --dim: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, var(--panel) 0%, #1a1030 50%, var(--panel) 100%);
+            border-bottom: 2px solid var(--purple);
+            margin-bottom: 50px;
+        }
+
+        .hero-logo {
+            font-size: 56px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--purple), var(--pink), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+        }
+
+        .hero-tagline {
+            font-size: 22px;
+            color: var(--dim);
+            margin-bottom: 25px;
+        }
+
+        .hero-version {
+            display: inline-block;
+            background: var(--purple);
+            color: white;
+            padding: 8px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .hero-badges {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .badge-icon { margin-right: 8px; }
+
+        /* Section Styles */
+        .section {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        /* What's New Section */
+        .whats-new {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.05));
+            border: 2px solid var(--purple);
+        }
+
+        .new-feature {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--purple);
+        }
+
+        .new-feature:last-child { margin-bottom: 0; }
+
+        .new-feature-icon {
+            font-size: 30px;
+            flex-shrink: 0;
+        }
+
+        .new-feature h4 {
+            color: var(--text);
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .new-feature p {
+            color: var(--dim);
+            font-size: 14px;
+        }
+
+        /* Quick Start */
+        .quick-start {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.02));
+            border: 2px solid var(--green);
+        }
+
+        .start-steps {
+            display: grid;
+            gap: 20px;
+        }
+
+        .start-step {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            width: 50px;
+            height: 50px;
+            background: var(--green);
+            color: black;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: var(--dim);
+        }
+
+        /* Command Box */
+        .cmd {
+            background: #0d0d14;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 15px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cmd-prompt { color: var(--green); font-weight: bold; }
+        .cmd-text { color: var(--text); }
+        .cmd-flag { color: var(--pink); }
+        .cmd-comment { color: var(--dim); }
+
+        .copy-btn {
+            margin-left: auto;
+            background: var(--purple);
+            border: none;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover { background: var(--pink); }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--purple);
+            transform: translateY(-3px);
+        }
+
+        .feature-card h4 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-card ul {
+            list-style: none;
+        }
+
+        .feature-card li {
+            padding: 8px 0;
+            color: var(--dim);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-card li::before {
+            content: ">";
+            color: var(--purple);
+            font-weight: bold;
+        }
+
+        /* Command Reference */
+        .cmd-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cmd-table th {
+            background: var(--card);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--purple);
+        }
+
+        .cmd-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .cmd-table tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .cmd-name {
+            font-family: 'Consolas', monospace;
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .cmd-flags {
+            font-family: 'Consolas', monospace;
+            color: var(--pink);
+            font-size: 13px;
+        }
+
+        /* Stealth Modes */
+        .stealth-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stealth-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .stealth-card.ghost { border-color: var(--purple); }
+        .stealth-card.sneaky { border-color: var(--blue); }
+        .stealth-card.normal { border-color: var(--dim); }
+        .stealth-card.aggressive { border-color: var(--orange); }
+        .stealth-card.insane { border-color: var(--red); }
+
+        .stealth-card h5 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .stealth-card.ghost h5 { color: var(--purple); }
+        .stealth-card.sneaky h5 { color: var(--blue); }
+        .stealth-card.normal h5 { color: var(--dim); }
+        .stealth-card.aggressive h5 { color: var(--orange); }
+        .stealth-card.insane h5 { color: var(--red); }
+
+        .stealth-card p {
+            font-size: 12px;
+            color: var(--dim);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-item {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--purple);
+        }
+
+        .stat-label {
+            color: var(--dim);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Warning */
+        .warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--red);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 35px;
+        }
+
+        .warning-icon { font-size: 35px; }
+
+        .warning h4 {
+            color: var(--red);
+            margin-bottom: 10px;
+        }
+
+        .warning p { color: #fca5a5; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--dim);
+            border-top: 1px solid var(--border);
+        }
+
+        .doc-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .doc-link {
+            background: var(--card);
+            color: var(--text);
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .doc-link:hover {
+            border-color: var(--purple);
+            background: var(--purple);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-logo { font-size: 36px; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .section { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-logo">PURPLE SUITE</div>
+        <p class="hero-tagline">All-In-One Security Testing Platform</p>
+        <span class="hero-version">v4.0 - Command Console Edition</span>
+
+        <div class="hero-badges">
+            <div class="badge"><span class="badge-icon">&#128187;</span> Linux-Style Commands</div>
+            <div class="badge"><span class="badge-icon">&#128274;</span> Stealth Modes</div>
+            <div class="badge"><span class="badge-icon">&#9889;</span> Auto-Exploitation</div>
+            <div class="badge"><span class="badge-icon">&#128203;</span> HTML Reports</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-num">879</div>
+                <div class="stat-label">Ports Scanned</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">100+</div>
+                <div class="stat-label">Exploits</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">50+</div>
+                <div class="stat-label">Post-Exploit Modules</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">6</div>
+                <div class="stat-label">Stealth Modes</div>
+            </div>
+        </div>
+
+        <!-- What's New -->
+        <div class="section whats-new">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--purple);">&#127881;</div>
+                What's New in v4.0
+            </h2>
+
+            <div class="new-feature">
+                <div class="new-feature-icon">&#128187;</div>
+                <div>
+                    <h4>Linux-Style Command Console</h4>
+                    <p>Full command-line interface with flags like <code>-g</code> (ghost), <code>-sV</code> (version scan), <code>-A</code> (aggressive). Works just like real security tools.</p>
+                </div>
+            </div>
+
+            <div class="new-feature">
+                <div class="new-feature-icon">&#128274;</div>
+                <div>
+                    <h4>Console-First Design</h4>
+                    <p>Command Console is now the primary interface. Professional pentesters use the keyboard, not buttons. Tab autocomplete, command history, and flag suggestions included.</p>
+                </div>
+            </div>
+
+            <div class="new-feature">
+                <div class="new-feature-icon">&#128640;</div>
+                <div>
+                    <h4>One-Liner Attacks</h4>
+                    <p>Run complete attacks with single commands: <code>attack 192.168.1.1 -g</code> executes full recon, scanning, exploitation, and reporting automatically.</p>
+                </div>
+            </div>
+
+            <div class="new-feature">
+                <div class="new-feature-icon">&#128218;</div>
+                <div>
+                    <h4>Interactive HTML Documentation</h4>
+                    <p>Beautiful, searchable documentation with copy-paste commands. Click the ? HELP button or open QUICK_START.html to learn in minutes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Start -->
+        <div class="section quick-start">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--green);">&#9889;</div>
+                60-Second Quick Start
+            </h2>
+
+            <div class="start-steps">
+                <div class="start-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h4>Launch Purple Suite</h4>
+                        <p>Double-click <strong>CLICK_ME_TO_START.bat</strong></p>
+                    </div>
+                </div>
+
+                <div class="start-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>Enter Target & Run Attack</h4>
+                        <p>Type this in the console:</p>
+                        <div class="cmd">
+                            <span class="cmd-prompt">$</span>
+                            <span class="cmd-text">attack 192.168.1.1</span>
+                            <span class="cmd-flag">-g</span>
+                            <span class="cmd-comment"># Replace with your target IP</span>
+                            <button class="copy-btn" onclick="copyCmd('attack 192.168.1.1 -g')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="start-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Watch the Magic</h4>
+                        <p>Purple Suite automatically runs: Recon &#8594; Scan &#8594; Vulnerability Assessment &#8594; Exploitation &#8594; Report Generation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Essential Commands -->
+        <div class="section">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--blue);">&#128187;</div>
+                Essential Commands
+            </h2>
+
+            <table class="cmd-table">
+                <thead>
+                    <tr>
+                        <th>Command</th>
+                        <th>Description</th>
+                        <th>Example</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="cmd-name">attack</span><br><span class="cmd-flags">-g -A -v</span></td>
+                        <td>Full automated attack chain</td>
+                        <td><code>attack 192.168.1.1 -g</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">pwn</span></td>
+                        <td>Quick scan + auto-exploit</td>
+                        <td><code>pwn 10.0.0.50</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">scan</span><br><span class="cmd-flags">-p -sV -sS -A</span></td>
+                        <td>Port & service scanning</td>
+                        <td><code>scan 192.168.1.1 -sV</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">recon</span><br><span class="cmd-flags">-p -d -w</span></td>
+                        <td>Reconnaissance</td>
+                        <td><code>recon example.com -p</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">vulns</span><br><span class="cmd-flags">-c -e</span></td>
+                        <td>Show vulnerabilities</td>
+                        <td><code>vulns -c</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">extract</span><br><span class="cmd-flags">-a</span></td>
+                        <td>Credential harvesting</td>
+                        <td><code>extract -a</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">sessions</span><br><span class="cmd-flags">-i -k</span></td>
+                        <td>Manage active sessions</td>
+                        <td><code>sessions -i 1</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cmd-name">help</span></td>
+                        <td>Show all commands</td>
+                        <td><code>help scan</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Key Flags -->
+        <div class="section">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--pink);">&#127991;</div>
+                Key Flags
+            </h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>&#128274; Stealth</h4>
+                    <ul>
+                        <li><code>-g</code> Ghost mode (maximum stealth)</li>
+                        <li><code>-T0</code> to <code>-T5</code> Timing template</li>
+                        <li><code>-sS</code> SYN stealth scan</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128269; Scanning</h4>
+                    <ul>
+                        <li><code>-sV</code> Version detection</li>
+                        <li><code>-A</code> Aggressive mode</li>
+                        <li><code>-p 1-1000</code> Port range</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128221; Output</h4>
+                    <ul>
+                        <li><code>-v</code> Verbose output</li>
+                        <li><code>-o file</code> Save to file</li>
+                        <li><code>-q</code> Quiet mode</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128293; Filters</h4>
+                    <ul>
+                        <li><code>-c</code> Critical only</li>
+                        <li><code>-e</code> Exploitable only</li>
+                        <li><code>-a</code> Show all</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stealth Modes -->
+        <div class="section">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--cyan);">&#128123;</div>
+                Stealth Modes
+            </h2>
+
+            <div class="stealth-grid">
+                <div class="stealth-card ghost">
+                    <h5>&#128123; GHOST</h5>
+                    <p>1 thread<br>15-30s delays<br>Nearly invisible</p>
+                </div>
+                <div class="stealth-card sneaky">
+                    <h5>&#129425; SNEAKY</h5>
+                    <p>2 threads<br>5-15s delays<br>Evades most IDS</p>
+                </div>
+                <div class="stealth-card normal">
+                    <h5>&#128100; NORMAL</h5>
+                    <p>30 threads<br>Standard speed<br>Default mode</p>
+                </div>
+                <div class="stealth-card aggressive">
+                    <h5>&#128293; AGGRESSIVE</h5>
+                    <p>100 threads<br>No delays<br>Fast scan</p>
+                </div>
+                <div class="stealth-card insane">
+                    <h5>&#128165; INSANE</h5>
+                    <p>200 threads<br>Maximum speed<br>Triggers alarms</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="section">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--yellow);">&#9733;</div>
+                Full Feature List
+            </h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>&#128269; Reconnaissance</h4>
+                    <ul>
+                        <li>DNS enumeration</li>
+                        <li>WHOIS lookup</li>
+                        <li>Subdomain discovery</li>
+                        <li>Technology fingerprinting</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128268; Scanning</h4>
+                    <ul>
+                        <li>879 port scan</li>
+                        <li>Service version detection</li>
+                        <li>OS fingerprinting</li>
+                        <li>Banner grabbing</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128272; Vulnerability</h4>
+                    <ul>
+                        <li>CVE matching</li>
+                        <li>SSL/TLS analysis</li>
+                        <li>Security headers audit</li>
+                        <li>CORS misconfiguration</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128165; Exploitation</h4>
+                    <ul>
+                        <li>100+ exploit modules</li>
+                        <li>Auto-exploitation</li>
+                        <li>Session management</li>
+                        <li>Payload generation</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128273; Post-Exploitation</h4>
+                    <ul>
+                        <li>Credential extraction</li>
+                        <li>Hash dumping</li>
+                        <li>Persistence modules</li>
+                        <li>Lateral movement</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128203; Reporting</h4>
+                    <ul>
+                        <li>Professional HTML reports</li>
+                        <li>Executive summary</li>
+                        <li>Risk scoring</li>
+                        <li>Remediation advice</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="warning">
+            <div class="warning-icon">&#9888;</div>
+            <div>
+                <h4>Legal Warning</h4>
+                <p>Only use Purple Suite on systems you own or have explicit written permission to test. Unauthorized access to computer systems is illegal. This tool is for authorized penetration testing, security research, and educational purposes only.</p>
+            </div>
+        </div>
+
+        <!-- Requirements -->
+        <div class="section">
+            <h2 class="section-title">
+                <div class="section-icon" style="background: var(--green);">&#128230;</div>
+                Requirements
+            </h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>&#128187; System</h4>
+                    <ul>
+                        <li>Windows / Linux / macOS</li>
+                        <li>Python 3.8+</li>
+                        <li>4GB RAM minimum</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>&#128230; Installation</h4>
+                    <ul>
+                        <li>pip install -r requirements.txt</li>
+                        <li>Double-click CLICK_ME_TO_START.bat</li>
+                        <li>Or run: python purple_suite_gui.py</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p><strong>Purple Suite v4.0</strong> - All-In-One Security Testing Platform</p>
+        <div class="doc-links">
+            <a href="QUICK_START.html" class="doc-link">&#9889; Quick Start Guide</a>
+            <a href="PURPLE_SUITE_MANUAL.html" class="doc-link">&#128214; Full Manual</a>
+        </div>
+        <p style="margin-top: 25px; font-size: 14px;">&#128274; AUTHORIZED USE ONLY</p>
+    </div>
+
+    <script>
+        function copyCmd(cmd) {
+            navigator.clipboard.writeText(cmd).then(() => {
+                event.target.textContent = 'Copied!';
+                setTimeout(() => { event.target.textContent = 'Copy'; }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

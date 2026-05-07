@@ -1,0 +1,108 @@
+# Purple Surface Attack Scan - Dependencies
+# ==========================================
+#
+# Most functionality uses Python standard library.
+# This file documents all dependencies for clarity.
+#
+# Installation:
+#   pip install -r requirements.txt
+#
+# ==========================================
+
+# ======================
+# CORE DEPENDENCIES
+# ======================
+# These are part of Python's standard library (no pip install needed)
+# Listed here for documentation purposes:
+#
+# tkinter          - GUI framework (included with Python on Windows)
+# ssl              - SSL/TLS operations
+# socket           - Network communication
+# urllib           - HTTP requests
+# json             - Data serialization
+# threading        - Concurrent operations
+# re               - Regular expressions
+# datetime         - Timestamps
+# dataclasses      - Data structures
+# typing           - Type hints
+# math             - Calculations
+# webbrowser       - Opening URLs
+# os               - File system operations
+# sys              - System operations
+# time             - Timing operations
+# secrets          - Secure random generation
+# concurrent.futures - Thread pools
+
+# ======================
+# EXPORT DEPENDENCIES
+# ======================
+# Required for advanced export formats (PDF, XLSX)
+
+reportlab>=4.0.0         # PDF report generation
+openpyxl>=3.1.0          # Excel XLSX export
+
+# ======================
+# EXPLOITATION DEPENDENCIES
+# ======================
+# Required for full exploit functionality (100% roadmap)
+
+pycryptodome>=3.19.0     # AES/RC4/AES-CMAC for HashDump, SMB3 signing, ZeroLogon
+ldap3>=2.9.1             # LDAP callback server for Log4Shell verification
+
+# ======================
+# OPTIONAL ENHANCEMENTS
+# ======================
+# Uncomment to install optional packages for enhanced functionality
+
+# requests>=2.28.0       # Enhanced HTTP client (alternative to urllib)
+# dnspython>=2.3.0       # Advanced DNS resolution
+# python-nmap>=0.7.1     # Nmap integration (requires nmap installed)
+# shodan>=1.28.0         # Shodan API integration
+# censys>=2.1.0          # Censys API integration
+# beautifulsoup4>=4.11.0 # HTML parsing for web analysis
+# lxml>=4.9.0            # Fast XML/HTML processing
+# colorama>=0.4.6        # Colored terminal output
+# rich>=13.0.0           # Enhanced terminal formatting
+# pyyaml>=6.0            # YAML configuration support
+# jinja2>=3.1.0          # Template rendering for reports
+
+# ======================
+# DEVELOPMENT DEPENDENCIES
+# ======================
+# For contributors and developers
+
+# pytest>=7.2.0          # Testing framework
+# pytest-cov>=4.0.0      # Coverage reporting
+# black>=23.0.0          # Code formatting
+# flake8>=6.0.0          # Linting
+# mypy>=1.0.0            # Type checking
+# pre-commit>=3.0.0      # Git hooks
+
+# ======================
+# PLATFORM NOTES
+# ======================
+#
+# Windows:
+#   - tkinter is included with Python installer
+#   - No additional system packages needed
+#
+# Linux (Debian/Ubuntu):
+#   sudo apt-get install python3-tk
+#
+# Linux (Fedora/RHEL):
+#   sudo dnf install python3-tkinter
+#
+# macOS:
+#   - tkinter included with Python from python.org
+#   - Homebrew Python may need: brew install python-tk
+#
+# ======================
+# VERIFICATION
+# ======================
+# Run this to verify your installation:
+#
+#   python -c "import tkinter; print('GUI: OK')"
+#   python -c "import ssl; print('SSL: OK')"
+#   python -c "import socket; print('Socket: OK')"
+#
+# All three should print "OK" for the application to work.

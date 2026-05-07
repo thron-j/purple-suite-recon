@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite v4.0 - Scan Phase Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            line-height: 1.7;
+        }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            margin-bottom: 40px;
+            border: 1px solid #30363d;
+        }
+        header h1 {
+            font-size: 2.5em;
+            color: #8b5cf6;
+            margin-bottom: 10px;
+        }
+        header p { color: #8b949e; font-size: 1.1em; }
+
+        /* Navigation */
+        .nav {
+            background: #161b22;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .nav h3 {
+            color: #58a6ff;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .nav a {
+            color: #8b949e;
+            text-decoration: none;
+            padding: 10px 15px;
+            background: #21262d;
+            border-radius: 8px;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            display: block;
+            text-align: center;
+        }
+        .nav a:hover {
+            background: #8b5cf6;
+            color: #fff;
+        }
+
+        /* Phase Cards */
+        .phase {
+            background: #161b22;
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            border-left: 5px solid #8b5cf6;
+        }
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .phase-number {
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            color: #fff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .phase-title h2 {
+            color: #fff;
+            font-size: 1.6em;
+            margin-bottom: 5px;
+        }
+        .phase-title p {
+            color: #8b949e;
+            font-size: 0.95em;
+        }
+
+        /* Explanation boxes */
+        .what-it-does {
+            background: #21262d;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .what-it-does h3 {
+            color: #58a6ff;
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .what-it-does p { color: #b0b8c1; }
+
+        .why-important {
+            background: linear-gradient(135deg, #1a2a1a, #1a3a1a);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #2ecc71;
+        }
+        .why-important h3 {
+            color: #2ecc71;
+            font-size: 1.1em;
+            margin-bottom: 12px;
+        }
+        .why-important p { color: #a0d0a0; }
+
+        .what-found {
+            background: #21262d;
+            padding: 25px;
+            border-radius: 12px;
+        }
+        .what-found h3 {
+            color: #f1c40f;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        .what-found ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .what-found li {
+            background: #161b22;
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: #8b949e;
+            font-size: 0.95em;
+        }
+        .what-found li::before {
+            content: ">";
+            color: #8b5cf6;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        /* Example output */
+        .example {
+            background: #000;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        .example-title {
+            color: #8b5cf6;
+            margin-bottom: 10px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .example code {
+            color: #7ee787;
+            line-height: 1.8;
+        }
+        .example .comment { color: #6e7681; }
+        .example .highlight { color: #ffa657; }
+        .example .danger { color: #f85149; }
+
+        /* Analogy box */
+        .analogy {
+            background: linear-gradient(135deg, #2d1b4e, #1a1a2e);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #9b59b6;
+        }
+        .analogy h4 {
+            color: #9b59b6;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        .analogy p {
+            color: #c0a0d0;
+            font-style: italic;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #8b949e;
+            border-top: 1px solid #30363d;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Scan Guide</h1>
+            <p>What each phase does, explained in plain English</p>
+        </header>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <h3>Jump to Phase</h3>
+            <div class="nav-grid">
+                <a href="#phase1">1. Recon</a>
+                <a href="#phase2">2. Port Scan</a>
+                <a href="#phase3">3. Enumeration</a>
+                <a href="#phase4">4. Web Security</a>
+                <a href="#phase5">5. Attack Surface</a>
+                <a href="#phase6">6. Vuln Assessment</a>
+                <a href="#phase7">7. CVE Intel</a>
+                <a href="#phase8">8. Exploit Map</a>
+                <a href="#phase9">9. Exploitation</a>
+                <a href="#phase10">10. Post-Exploit</a>
+                <a href="#phase11">11. Reporting</a>
+                <a href="#phase12">12. Finalize</a>
+            </div>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="phase" id="phase1">
+            <div class="phase-header">
+                <div class="phase-number">1</div>
+                <div class="phase-title">
+                    <h2>Reconnaissance</h2>
+                    <p>Gathering information about the target</p>
+                </div>
+            </div>
+
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    This phase collects publicly available information about your target.
+                    It looks up DNS records (like a phone book for the internet), checks
+                    who registered the domain, and tries to find subdomains (like mail.example.com
+                    or admin.example.com).
+                </p>
+            </div>
+
+            <div class="analogy">
+                <h4>Real-World Analogy</h4>
+                <p>
+                    Like a burglar casing a house - looking at how many doors there are,
+                    checking if there's a back entrance, seeing what's visible from the street.
+                </p>
+            </div>
+
+            <div class="why-important">
+                <h3>Why It's Important</h3>
+                <p>
+                    Attackers always start with recon. Finding a forgotten subdomain like
+                    "test.yoursite.com" or "old.yoursite.com" often reveals unpatched systems.
+                    If we find it, attackers will too.
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>What Gets Found</h3>
+                <ul>
+                    <li>DNS A records (IP addresses)</li>
+                    <li>Mail servers (MX records)</li>
+                    <li>Name servers (NS records)</li>
+                    <li>Subdomains (www, mail, admin, etc.)</li>
+                    <li>WHOIS info (who owns domain)</li>
+                    <li>Technologies used (Apache, nginx)</li>
+                </ul>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Example Output</div>
+                <code>
+                    <span class="comment"># DNS Records Found</span><br>
+                    A Record: 192.168.1.100<br>
+                    MX Record: mail.example.com<br><br>
+                    <span class="comment"># Subdomains Discovered</span><br>
+                    www.example.com -> 192.168.1.100<br>
+                    <span class="highlight">admin.example.com -> 192.168.1.101</span> <span class="comment"># Interesting!</span><br>
+                    api.example.com -> 192.168.1.102<br>
+                </code>
+            </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="phase" id="phase2">
+            <div class="phase-header">
+                <div class="phase-number">2</div>
+                <div class="phase-title">
+                    <h2>Port Scanning</h2>
+                    <p>Finding open doors into the system</p>
+                </div>
+            </div>
+
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Scans up to 879 ports on the target to find which ones are open and
+                    accepting connections. Each open port is a potential way into the system.
+                    It also grabs "banners" (hello messages) from services to identify what
+                    software is running.
+                </p>
+            </div>
+
+            <div class="analogy">
+                <h4>Real-World Analogy</h4>
+                <p>
+                    Imagine a building with 879 doors. We're knocking on each one to see
+                    which ones open. If someone answers, we note who they are (Apache, SSH, MySQL).
+                </p>
+            </div>
+
+            <div class="why-important">
+                <h3>Why It's Important</h3>
+                <p>
+                    Every open port is a potential entry point. An old FTP server on port 21,
+                    an exposed database on 3306, or a forgotten web app on 8080 can all be
+                    exploited. You can't secure what you don't know exists.
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>What Gets Found</h3>
+                <ul>
+                    <li>Open TCP ports</li>
+                    <li>Service names (SSH, HTTP, MySQL)</li>
+                    <li>Software versions (Apache 2.4.7)</li>
+                    <li>Operating system hints</li>
+                    <li>Service banners</li>
+                    <li>Risk scores per service</li>
+                </ul>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Example Output</div>
+                <code>
+                    Port 22/tcp - ssh - OpenSSH 7.4 (Risk: 5)<br>
+                    Port 80/tcp - http - Apache 2.4.7 (Risk: 4)<br>
+                    <span class="danger">Port 3306/tcp - mysql - MySQL 5.5.62 (Risk: 8)</span> <span class="comment"># High risk!</span><br>
+                    Port 443/tcp - https - nginx 1.18 (Risk: 3)<br>
+                </code>
+            </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="phase" id="phase3">
+            <div class="phase-header">
+                <div class="phase-number">3</div>
+                <div class="phase-title">
+                    <h2>Service Enumeration</h2>
+                    <p>Deep-diving into each service</p>
+                </div>
+            </div>
+
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    For each open port found, this phase digs deeper. It checks if FTP allows
+                    anonymous login, if SSH uses old protocols, if databases require passwords,
+                    and if web servers have interesting files exposed.
+                </p>
+            </div>
+
+            <div class="analogy">
+                <h4>Real-World Analogy</h4>
+                <p>
+                    Now that we know which doors are open, we're peeking inside each room
+                    to see what's there. Is the safe unlocked? Is the alarm disabled?
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>What Gets Found</h3>
+                <ul>
+                    <li>Anonymous FTP access</li>
+                    <li>Weak SSH configurations</li>
+                    <li>Unauthenticated databases</li>
+                    <li>Exposed admin panels</li>
+                    <li>Directory listings</li>
+                    <li>Backup files (.bak, .old)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="phase" id="phase4">
+            <div class="phase-header">
+                <div class="phase-number">4</div>
+                <div class="phase-title">
+                    <h2>Web Security</h2>
+                    <p>Checking website security</p>
+                </div>
+            </div>
+
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Analyzes SSL/TLS certificates (the padlock in your browser), checks for
+                    security headers that prevent attacks, looks for CORS misconfigurations
+                    (cross-site data theft), and detects Web Application Firewalls (WAFs).
+                </p>
+            </div>
+
+            <div class="why-important">
+                <h3>Why It's Important</h3>
+                <p>
+                    Missing security headers can allow clickjacking and XSS attacks.
+                    Bad CORS settings let attackers steal data from logged-in users.
+                    Expired certificates break trust and enable man-in-the-middle attacks.
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>What Gets Found</h3>
+                <ul>
+                    <li>SSL certificate issues</li>
+                    <li>Missing security headers</li>
+                    <li>CORS misconfigurations</li>
+                    <li>WAF detection (Cloudflare, etc)</li>
+                    <li>Weak cipher suites</li>
+                    <li>HSTS status</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Phase 5 -->
+        <div class="phase" id="phase5">
+            <div class="phase-header">
+                <div class="phase-number">5</div>
+                <div class="phase-title">
+                    <h2>Attack Surface</h2>
+                    <p>Mapping all possible entry points</p>
+                </div>
+            </div>
+
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Combines all findings to calculate your total "attack surface" - every
+                    way an attacker could potentially get in. It scores risk, identifies
+                    the most dangerous services, and maps how an attacker could move between systems.
+                </p>
+            </div>
+
+            <div class="analogy">
+                <h4>Real-World Analogy</h4>
+                <p>
+                    Creating a map that shows all entry points (doors, windows, vents) and
+                    marking which ones are unlocked, which have weak locks, and which connect
+                    to high-value areas.
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>What Gets Found</h3>
+                <ul>
+                    <li>Total attack surface score</li>
+                    <li>Highest risk services</li>
+                    <li>Lateral movement paths</li>
+                    <li>Pivot potential (hop between systems)</li>
+                    <li>Entry point rankings</li>
+                    <li>High-value targets</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Phase 6 -->
+        <div class="phase" id="phase6">
+            <div class="phase-header">
+                <div class="phase-number">6</div>
+                <div class="phase-title">
+                    <h2>Vulnerability Assessment</h2>
+                    <p>Finding known security holes</p>
+                </div>
+            </div>
+
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Matches the services and versions found against a database of known
+                    vulnerabilities. If you're running Apache 2.4.49, it knows about
+                    CVE-2021-41773 (path traversal). It also verifies if vulnerabilities
+                    are actually exploitable.
+                </p>
+            </div>
+
+            <div class="why-important">
+                <h3>Why It's Important</h3>
+                <p>
+                    Known vulnerabilities have public exploits. If you're running vulnerable
+                    software, attackers can use ready-made tools to break in. Patching is
+                    critical, but you need to know what needs patching first.
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>What Gets Found</h3>
+                <ul>
+                    <li>CVE matches (182 in database)</li>
+                    <li>Severity ratings (CRITICAL/HIGH/MEDIUM)</li>
+                    <li>CVSS scores (0-10)</li>
+                    <li>Affected services</li>
+                    <li>Configuration issues</li>
+                    <li>Verification status</li>
+                </ul>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Example Output</div>
+                <code>
+                    <span class="danger">[CRITICAL] CVE-2021-44228</span> - Log4Shell - Port 8080<br>
+                    <span class="highlight">[HIGH] CVE-2019-0708</span> - BlueKeep - Port 3389<br>
+                    [MEDIUM] CVE-2020-1472 - Zerologon - Port 445<br>
+                </code>
+            </div>
+        </div>
+
+        <!-- Phase 7-12 abbreviated -->
+        <div class="phase" id="phase7">
+            <div class="phase-header">
+                <div class="phase-number">7</div>
+                <div class="phase-title">
+                    <h2>CVE Intelligence</h2>
+                    <p>Extended vulnerability database search</p>
+                </div>
+            </div>
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Runs additional CVE lookups using the extended database. Cross-references
+                    service banners with 182 known vulnerabilities including recent ones like
+                    XZ Utils backdoor (2024), Citrix Bleed, and Log4Shell.
+                </p>
+            </div>
+        </div>
+
+        <div class="phase" id="phase8">
+            <div class="phase-header">
+                <div class="phase-number">8</div>
+                <div class="phase-title">
+                    <h2>Exploit Mapping</h2>
+                    <p>Finding available exploits</p>
+                </div>
+            </div>
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Matches vulnerabilities to known exploits. If CVE-2021-44228 is found,
+                    it maps to Metasploit modules, proof-of-concept code, and exploitation
+                    techniques. 100 exploits in database covering RCE, privilege escalation,
+                    and authentication bypass.
+                </p>
+            </div>
+        </div>
+
+        <div class="phase" id="phase9">
+            <div class="phase-header">
+                <div class="phase-number">9</div>
+                <div class="phase-title">
+                    <h2>Exploitation</h2>
+                    <p>Safe exploit attempts</p>
+                </div>
+            </div>
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Attempts SAFE exploits to prove vulnerabilities are real. Tests anonymous
+                    FTP access, Redis/MongoDB without auth, path traversal, and sensitive
+                    file disclosure. Does NOT cause damage or install backdoors.
+                </p>
+            </div>
+            <div class="why-important">
+                <h3>Why It's Important</h3>
+                <p>
+                    Proves findings are real, not theoretical. A vulnerability that can
+                    actually be exploited is far more urgent than one that's just possible.
+                </p>
+            </div>
+        </div>
+
+        <div class="phase" id="phase10">
+            <div class="phase-header">
+                <div class="phase-number">10</div>
+                <div class="phase-title">
+                    <h2>Post-Exploitation</h2>
+                    <p>What happens after getting in</p>
+                </div>
+            </div>
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Analyzes what an attacker could do AFTER initial access. Maps lateral
+                    movement opportunities (SSH to other servers), persistence options
+                    (scheduled tasks, cron jobs), and data exposure risks. Generates the
+                    complete kill chain analysis.
+                </p>
+            </div>
+
+            <div class="why-important">
+                <h3>Kill Chain Analysis</h3>
+                <p>
+                    Purple Suite generates autonomous kill chain recommendations based on discovered
+                    services. This shows the complete attack path from initial access to persistence.
+                </p>
+            </div>
+
+            <div class="what-found">
+                <h3>Lateral Movement Techniques (by Service)</h3>
+                <ul>
+                    <li><strong>SMB:</strong> Pass-the-Hash, PsExec, SMB Relay</li>
+                    <li><strong>RDP:</strong> Session hijacking, RDP tunneling</li>
+                    <li><strong>SSH:</strong> Key theft, agent forwarding abuse</li>
+                    <li><strong>WinRM:</strong> PowerShell remoting, Evil-WinRM</li>
+                    <li><strong>MSSQL:</strong> xp_cmdshell, linked server abuse</li>
+                    <li><strong>MySQL:</strong> UDF injection, INTO OUTFILE</li>
+                </ul>
+            </div>
+
+            <div class="what-found" style="margin-top: 20px;">
+                <h3>Persistence Options (by Service)</h3>
+                <ul>
+                    <li><strong>SMB:</strong> Registry run keys, scheduled tasks</li>
+                    <li><strong>RDP:</strong> Sticky Keys backdoor, RDP wrapper</li>
+                    <li><strong>SSH:</strong> Authorized_keys, SSH backdoor</li>
+                    <li><strong>HTTP:</strong> Webshell deployment, .htaccess</li>
+                    <li><strong>Database:</strong> Stored procedures, triggers</li>
+                    <li><strong>Redis:</strong> Module loading, crontab write</li>
+                </ul>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Kill Chain Output Example</div>
+                <code>
+                    <span class="comment">═══ KILL CHAIN ANALYSIS ═══</span><br><br>
+                    <span class="highlight">[INITIAL ACCESS]</span><br>
+                    → SMB EternalBlue (CVE-2017-0144) on 192.168.1.50:445<br>
+                    → SSH bruteforce on 192.168.1.51:22<br><br>
+                    <span class="highlight">[LATERAL MOVEMENT]</span><br>
+                    → Pass-the-Hash via SMB to 192.168.1.52<br>
+                    → SSH key reuse to 192.168.1.53<br>
+                    → RDP session hijacking on 192.168.1.54<br><br>
+                    <span class="highlight">[PERSISTENCE]</span><br>
+                    → Registry run key via remote registry<br>
+                    → Scheduled task via SMB<br>
+                    → SSH authorized_keys implant<br>
+                </code>
+            </div>
+
+            <div class="analogy">
+                <h4>Real-World Analogy</h4>
+                <p>
+                    After getting into the building through an unlocked window, how can we move
+                    to other floors (lateral movement), and how do we ensure we can come back
+                    tomorrow even if the window gets locked (persistence)?
+                </p>
+            </div>
+        </div>
+
+        <div class="phase" id="phase11">
+            <div class="phase-header">
+                <div class="phase-number">11</div>
+                <div class="phase-title">
+                    <h2>Reporting</h2>
+                    <p>Generating the report</p>
+                </div>
+            </div>
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Compiles all findings into a comprehensive report. Calculates overall
+                    risk score (0-100), writes executive summary, and generates specific
+                    remediation recommendations prioritized by severity.
+                </p>
+            </div>
+        </div>
+
+        <div class="phase" id="phase12">
+            <div class="phase-header">
+                <div class="phase-number">12</div>
+                <div class="phase-title">
+                    <h2>Finalize</h2>
+                    <p>Saving the HTML report</p>
+                </div>
+            </div>
+            <div class="what-it-does">
+                <h3>What It Does</h3>
+                <p>
+                    Saves everything as a professional HTML report you can share with your
+                    team or client. Includes risk score, all findings, and actionable
+                    recommendations. Opens automatically in your browser.
+                </p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Purple Suite v4.0 - Scan Phase Guide</p>
+            <p style="margin-top: 10px;"><a href="index.html" style="color: #8b5cf6; text-decoration: none;">Back to Documentation Home</a> | <a href="MODULES.html" style="color: #8b5cf6; text-decoration: none;">Security Modules</a></p>
+        </footer>
+    </div>
+</body>
+</html>

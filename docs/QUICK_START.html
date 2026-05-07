@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite - Quick Start Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1025 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 42px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 50px;
+            font-size: 18px;
+        }
+
+        /* Big Step Cards */
+        .step-card {
+            background: #12121a;
+            border: 2px solid #2a2a3a;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .step-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .step-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-left: 40px;
+        }
+
+        .step-desc {
+            color: #94a3b8;
+            font-size: 16px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        /* Visual Instructions */
+        .visual-box {
+            background: #0a0a12;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .visual-arrow {
+            font-size: 30px;
+            margin: 15px 0;
+            color: #8b5cf6;
+        }
+
+        .input-visual {
+            background: #1a1a24;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 15px 25px;
+            font-family: 'Consolas', monospace;
+            font-size: 18px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .btn-visual {
+            display: inline-block;
+            padding: 15px 35px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+
+        .btn-ghost { background: #8b5cf6; color: white; }
+        .btn-attack { background: #ef4444; color: white; }
+        .btn-green { background: #22c55e; color: white; }
+
+        /* Command Box */
+        .cmd-box {
+            background: #0d0d14;
+            border: 2px solid #22c55e;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .cmd-prompt {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .cmd-text {
+            color: #e2e8f0;
+        }
+
+        .cmd-flag {
+            color: #ec4899;
+        }
+
+        .copy-btn {
+            margin-left: auto;
+            background: #8b5cf6;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #ec4899;
+            transform: scale(1.05);
+        }
+
+        /* Labels */
+        .label {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .label-easy { background: #22c55e; color: white; }
+        .label-time { background: #3b82f6; color: white; }
+
+        /* Tips */
+        .tip-box {
+            background: rgba(34, 197, 94, 0.1);
+            border: 2px solid #22c55e;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .tip-icon {
+            font-size: 40px;
+        }
+
+        .tip-text {
+            font-size: 16px;
+        }
+
+        .tip-text strong {
+            color: #22c55e;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            border: 2px solid #8b5cf6;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .success-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        /* Footer Link */
+        .more-link {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .more-link a {
+            color: #8b5cf6;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 15px 30px;
+            border: 2px solid #8b5cf6;
+            border-radius: 10px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .more-link a:hover {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        /* Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>PURPLE SUITE</h1>
+        <p class="subtitle">Start hacking in 60 seconds</p>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h2 class="step-title">Enter Your Target</h2>
+            <p class="step-desc">
+                <span class="label label-easy">Easy</span>
+                <span class="label label-time">5 seconds</span>
+                <br><br>
+                Type the IP address or website you want to test in the <strong>TARGET</strong> box at the top of the screen.
+            </p>
+            <div class="visual-box">
+                <div style="color: #64748b; margin-bottom: 10px;">TARGET field:</div>
+                <div class="input-visual">192.168.1.1</div>
+                <div style="color: #64748b; margin-top: 15px; font-size: 14px;">
+                    Examples: <code>192.168.1.1</code> or <code>10.0.0.50</code> or <code>example.com</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h2 class="step-title">Choose Your Stealth</h2>
+            <p class="step-desc">
+                <span class="label label-easy">Easy</span>
+                <span class="label label-time">3 seconds</span>
+                <br><br>
+                Click one of these buttons to set how "quiet" your scan will be.
+            </p>
+            <div class="visual-box">
+                <div class="btn-visual btn-ghost">GHOST</div>
+                <div style="color: #64748b; margin-top: 15px;">
+                    &#128161; <strong>Recommended:</strong> Click GHOST for stealth (won't trigger alarms)
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h2 class="step-title">Run the Attack</h2>
+            <p class="step-desc">
+                <span class="label label-easy">Easy</span>
+                <span class="label label-time">10 seconds</span>
+                <br><br>
+                Type this command in the console and press <strong>Enter</strong>:
+            </p>
+
+            <div class="cmd-box">
+                <span class="cmd-prompt">$</span>
+                <span class="cmd-text">attack</span>
+                <span class="cmd-flag">-g</span>
+                <button class="copy-btn" onclick="copyCmd('attack -g')">Copy</button>
+            </div>
+
+            <div class="tip-box">
+                <div class="tip-icon">&#128161;</div>
+                <div class="tip-text">
+                    <strong>What does -g mean?</strong><br>
+                    The <code>-g</code> flag enables "ghost mode" - maximum stealth so you won't be detected.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <h2 class="step-title">Watch It Work</h2>
+            <p class="step-desc">
+                Purple Suite will automatically:
+            </p>
+            <div class="visual-box" style="text-align: left; padding: 30px;">
+                <div style="margin: 10px 0; font-size: 18px;">&#10003; <strong>Reconnaissance</strong> - Gather information about the target</div>
+                <div class="visual-arrow">&#8595;</div>
+                <div style="margin: 10px 0; font-size: 18px;">&#10003; <strong>Port Scan</strong> - Find open services</div>
+                <div class="visual-arrow">&#8595;</div>
+                <div style="margin: 10px 0; font-size: 18px;">&#10003; <strong>Vulnerability Scan</strong> - Find security holes</div>
+                <div class="visual-arrow">&#8595;</div>
+                <div style="margin: 10px 0; font-size: 18px;">&#10003; <strong>Exploitation</strong> - Attempt to exploit vulnerabilities</div>
+                <div class="visual-arrow">&#8595;</div>
+                <div style="margin: 10px 0; font-size: 18px;">&#10003; <strong>Report</strong> - Generate detailed HTML report</div>
+            </div>
+        </div>
+
+        <!-- Success -->
+        <div class="success-box">
+            <div class="success-icon float">&#127881;</div>
+            <h2 class="success-title">That's It!</h2>
+            <p style="color: #94a3b8; font-size: 18px;">
+                You just ran a complete penetration test.<br>
+                Check the console for results and findings.
+            </p>
+        </div>
+
+        <!-- Quick Commands Reference -->
+        <div class="step-card" style="margin-top: 40px;">
+            <h2 class="step-title" style="padding-left: 0;">Other Useful Commands</h2>
+
+            <div class="cmd-box">
+                <span class="cmd-prompt">$</span>
+                <span class="cmd-text">pwn 192.168.1.1</span>
+                <button class="copy-btn" onclick="copyCmd('pwn 192.168.1.1')">Copy</button>
+            </div>
+            <p style="color: #64748b; margin-bottom: 20px;">Quick scan + auto-exploit (faster than full attack)</p>
+
+            <div class="cmd-box">
+                <span class="cmd-prompt">$</span>
+                <span class="cmd-text">scan 192.168.1.1</span>
+                <span class="cmd-flag">-sV</span>
+                <button class="copy-btn" onclick="copyCmd('scan 192.168.1.1 -sV')">Copy</button>
+            </div>
+            <p style="color: #64748b; margin-bottom: 20px;">Just scan ports and detect service versions</p>
+
+            <div class="cmd-box">
+                <span class="cmd-prompt">$</span>
+                <span class="cmd-text">vulns</span>
+                <span class="cmd-flag">-c</span>
+                <button class="copy-btn" onclick="copyCmd('vulns -c')">Copy</button>
+            </div>
+            <p style="color: #64748b; margin-bottom: 20px;">Show only critical vulnerabilities found</p>
+
+            <div class="cmd-box">
+                <span class="cmd-prompt">$</span>
+                <span class="cmd-text">help</span>
+                <button class="copy-btn" onclick="copyCmd('help')">Copy</button>
+            </div>
+            <p style="color: #64748b;">Show all available commands</p>
+        </div>
+
+        <!-- Warning -->
+        <div style="background: rgba(239, 68, 68, 0.1); border: 2px solid #ef4444; border-radius: 15px; padding: 25px; margin-top: 30px; display: flex; gap: 15px; align-items: center;">
+            <div style="font-size: 40px;">&#9888;</div>
+            <div>
+                <strong style="color: #ef4444; font-size: 18px;">Important!</strong>
+                <p style="color: #94a3b8; margin-top: 5px;">
+                    Only test systems you own or have written permission to test. Unauthorized hacking is illegal.
+                </p>
+            </div>
+        </div>
+
+        <!-- More Info Link -->
+        <div class="more-link">
+            <a href="PURPLE_SUITE_MANUAL.html">&#128214; Read Full Manual</a>
+        </div>
+    </div>
+
+    <script>
+        function copyCmd(cmd) {
+            navigator.clipboard.writeText(cmd).then(() => {
+                event.target.textContent = 'Copied!';
+                setTimeout(() => {
+                    event.target.textContent = 'Copy';
+                }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

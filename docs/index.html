@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite v4.0 - Documentation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1025 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 50%, #1a1a2e 100%);
+            border-radius: 24px;
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #8b5cf6;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238b5cf6' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        .hero-content { position: relative; z-index: 1; }
+        .hero h1 {
+            font-size: 4em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #8b5cf6);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            animation: gradient 3s linear infinite;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        .hero .version {
+            display: inline-block;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            color: #8b949e;
+            font-size: 1.3em;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Quick Links */
+        .quick-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .quick-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .quick-link.primary {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+        }
+        .quick-link.secondary {
+            background: #21262d;
+            color: #e2e8f0;
+            border: 1px solid #30363d;
+        }
+        .quick-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Doc Cards Grid */
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .doc-card {
+            background: #161b22;
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid #30363d;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .doc-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        .doc-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        .icon-commands { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .icon-exploits { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .icon-c2 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .icon-stealth { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .icon-modules { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+        .icon-scan { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .icon-trouble { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+        .doc-card h3 {
+            font-size: 1.4em;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .doc-card p {
+            color: #8b949e;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .doc-card-arrow {
+            margin-top: 20px;
+            color: #8b5cf6;
+            font-size: 1.2em;
+            transition: transform 0.3s;
+        }
+        .doc-card:hover .doc-card-arrow {
+            transform: translateX(5px);
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 50px 0;
+            flex-wrap: wrap;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        /* Features */
+        .features {
+            background: #161b22;
+            border-radius: 20px;
+            padding: 50px;
+            margin: 50px 0;
+        }
+        .features h2 {
+            text-align: center;
+            font-size: 2em;
+            color: #fff;
+            margin-bottom: 40px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        .feature {
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        .feature h4 {
+            color: #8b5cf6;
+            margin-bottom: 10px;
+        }
+        .feature p {
+            color: #8b949e;
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            border-top: 1px solid #30363d;
+            margin-top: 50px;
+        }
+        footer p {
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+        footer a {
+            color: #8b5cf6;
+            text-decoration: none;
+        }
+        footer a:hover { text-decoration: underline; }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-content">
+                <div class="version">v4.0</div>
+                <h1>PURPLE SUITE</h1>
+                <p>All-In-One Security Testing Platform Documentation</p>
+
+                <div class="quick-links">
+                    <a href="../QUICK_START.html" class="quick-link primary">
+                        &#128640; Quick Start Guide
+                    </a>
+                    <a href="../PURPLE_SUITE_MANUAL.html" class="quick-link secondary">
+                        &#128214; Full Manual
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">100+</div>
+                <div class="stat-label">Exploit Modules</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">182</div>
+                <div class="stat-label">CVE Signatures</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">14</div>
+                <div class="stat-label">Security Modules</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Scan Phases</div>
+            </div>
+        </div>
+
+        <!-- Documentation Grid -->
+        <div class="docs-grid">
+            <a href="COMMANDS.html" class="doc-card">
+                <div class="doc-card-icon icon-commands">&#9000;</div>
+                <h3>Command Reference</h3>
+                <p>Complete guide to all console commands, flags, and syntax. Linux-style commands with detailed examples.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+
+            <a href="EXPLOITS.html" class="doc-card">
+                <div class="doc-card-icon icon-exploits">&#128163;</div>
+                <h3>Exploit Framework</h3>
+                <p>Metasploit-style exploitation guide. Learn about modules, payloads, and exploitation workflow.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+
+            <a href="C2_AGENTS.html" class="doc-card">
+                <div class="doc-card-icon icon-c2">&#129302;</div>
+                <h3>C2 & Agents</h3>
+                <p>Command & Control infrastructure guide. Listeners, agents, and post-exploitation modules.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+
+            <a href="STEALTH_MODES.html" class="doc-card">
+                <div class="doc-card-icon icon-stealth">&#128123;</div>
+                <h3>Stealth Modes</h3>
+                <p>Understanding IDS evasion and scan timing. From paranoid ghost mode to insane speed.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+
+            <a href="MODULES.html" class="doc-card">
+                <div class="doc-card-icon icon-modules">&#128736;</div>
+                <h3>Security Modules</h3>
+                <p>14 specialized security testing modules. Web security, infrastructure, and threat intelligence.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+
+            <a href="SCAN_GUIDE.html" class="doc-card">
+                <div class="doc-card-icon icon-scan">&#128269;</div>
+                <h3>Scan Phase Guide</h3>
+                <p>What each of the 12 scan phases does, explained in plain English with examples.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+
+            <a href="TROUBLESHOOTING.html" class="doc-card">
+                <div class="doc-card-icon icon-trouble">&#128295;</div>
+                <h3>Troubleshooting</h3>
+                <p>Common issues and solutions. Installation problems, scanning issues, and performance tips.</p>
+                <div class="doc-card-arrow">&#8594;</div>
+            </a>
+        </div>
+
+        <!-- Features -->
+        <div class="features">
+            <h2>What's New in v4.0</h2>
+            <div class="feature-grid">
+                <div class="feature">
+                    <div class="feature-icon">&#128187;</div>
+                    <h4>Console-First Interface</h4>
+                    <p>Command Console is now the primary interface with Linux-style commands and flags.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">&#9889;</div>
+                    <h4>One-Liner Attacks</h4>
+                    <p>Run full automated pentests with single commands like <code>attack -g</code>.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">&#128274;</div>
+                    <h4>Enhanced Stealth</h4>
+                    <p>6 stealth modes from paranoid ghost mode to insane speed scanning.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">&#128218;</div>
+                    <h4>HTML Documentation</h4>
+                    <p>Beautiful, interactive documentation with copy buttons and examples.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Purple Suite v4.0 - All-In-One Security Testing Platform</p>
+            <p>&#9888; For authorized security testing only. Unauthorized access is illegal.</p>
+            <div class="footer-links">
+                <a href="../README.html">README</a>
+                <a href="../QUICK_START.html">Quick Start</a>
+                <a href="../PURPLE_SUITE_MANUAL.html">Full Manual</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

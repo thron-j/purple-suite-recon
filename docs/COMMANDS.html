@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite - Command Flow Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1025 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid #30363d;
+        }
+        header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        header p { color: #8b949e; font-size: 1.2em; }
+        .subtitle {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid #8b5cf6;
+            border-radius: 8px;
+            padding: 15px 25px;
+            margin-top: 20px;
+            display: inline-block;
+        }
+        .subtitle code {
+            color: #22c55e;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* Flow Progress Bar */
+        .flow-progress {
+            background: #161b22;
+            padding: 25px 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            border: 1px solid #30363d;
+        }
+        .flow-progress h3 {
+            color: #8b5cf6;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #30363d;
+        }
+        .step-marker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .step-marker:hover .step-number {
+            transform: scale(1.1);
+            background: #8b5cf6;
+        }
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: #21262d;
+            border: 3px solid #30363d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        .step-marker.active .step-number {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-color: #8b5cf6;
+        }
+        .step-marker.complete .step-number {
+            background: #22c55e;
+            border-color: #22c55e;
+        }
+        .step-label {
+            font-size: 0.85em;
+            color: #8b949e;
+            text-align: center;
+        }
+        .step-marker.active .step-label {
+            color: #8b5cf6;
+            font-weight: 600;
+        }
+
+        /* Step Sections */
+        .step-section {
+            background: #161b22;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-left: 5px solid #8b5cf6;
+            position: relative;
+        }
+        .step-section::before {
+            content: attr(data-step);
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .step-section h2 {
+            color: #fff;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            margin-top: 10px;
+        }
+        .step-desc {
+            color: #8b949e;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        /* Command Syntax Box */
+        .syntax-box {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #30363d;
+        }
+        .syntax-box .label {
+            color: #8b5cf6;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+        .syntax-box code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 1.4em;
+            color: #22c55e;
+        }
+        .syntax-box .optional { color: #6b7280; }
+        .syntax-box .target { color: #58a6ff; }
+        .syntax-box .flag { color: #f472b6; }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .option-card {
+            background: #21262d;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-3px);
+        }
+        .option-card.recommended {
+            border-color: #22c55e;
+            position: relative;
+        }
+        .option-card.recommended::after {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: #22c55e;
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+        .option-card.default {
+            border-color: #8b5cf6;
+            position: relative;
+        }
+        .option-card.default::after {
+            content: 'DEFAULT';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: #8b5cf6;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+        .option-name {
+            font-family: 'Consolas', monospace;
+            color: #f472b6;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+        .option-desc {
+            color: #8b949e;
+            font-size: 0.95em;
+        }
+
+        /* Flags Table */
+        .flags-section {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .flags-section h4 {
+            color: #58a6ff;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .flag-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #21262d;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .flag-row:last-child { border-bottom: none; }
+        .flag-name {
+            font-family: 'Consolas', monospace;
+            color: #f472b6;
+            min-width: 180px;
+            font-size: 0.95em;
+        }
+        .flag-desc {
+            color: #b0b8c1;
+            flex: 1;
+        }
+        .flag-default {
+            background: #8b5cf6;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            margin-left: 8px;
+        }
+
+        /* Examples Section */
+        .examples-section {
+            margin-top: 25px;
+        }
+        .examples-section h4 {
+            color: #22c55e;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .example-row {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .example-row code {
+            font-family: 'Consolas', monospace;
+            color: #22c55e;
+            font-size: 1.05em;
+            flex: 1;
+        }
+        .example-row .comment {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+        .copy-btn {
+            background: #8b5cf6;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            background: #ec4899;
+            transform: scale(1.05);
+        }
+
+        /* Flow Arrow */
+        .flow-arrow {
+            text-align: center;
+            padding: 20px;
+            font-size: 2em;
+            color: #8b5cf6;
+        }
+
+        /* Quick Start Box */
+        .quick-start {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.1));
+            border: 2px solid #22c55e;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        .quick-start h3 {
+            color: #22c55e;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        .quick-start p {
+            color: #86efac;
+            margin-bottom: 15px;
+        }
+        .quick-start code {
+            font-family: 'Consolas', monospace;
+            background: #0d1117;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: block;
+            color: #22c55e;
+            font-size: 1.2em;
+        }
+
+        /* Skip Notice */
+        .skip-notice {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px dashed #6366f1;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .skip-notice-icon {
+            font-size: 1.5em;
+        }
+        .skip-notice-text {
+            color: #a5b4fc;
+            font-size: 0.95em;
+        }
+
+        /* Stealth Default Notice */
+        .stealth-default {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.1));
+            border: 1px solid #8b5cf6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .stealth-default h4 {
+            color: #c4b5fd;
+            margin-bottom: 10px;
+        }
+        .stealth-default p {
+            color: #a78bfa;
+        }
+
+        /* Advanced Section */
+        .advanced-section {
+            background: #161b22;
+            border-radius: 16px;
+            padding: 35px;
+            margin-top: 40px;
+            border: 1px solid #30363d;
+        }
+        .advanced-section h2 {
+            color: #f59e0b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .advanced-section h2::before {
+            content: '⚙';
+        }
+
+        /* Collapsible */
+        .collapsible {
+            background: #21262d;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .collapsible-header {
+            padding: 18px 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        .collapsible-header:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+        .collapsible-header h4 {
+            color: #e2e8f0;
+            font-size: 1.1em;
+        }
+        .collapsible-arrow {
+            color: #8b5cf6;
+            transition: transform 0.3s;
+        }
+        .collapsible.open .collapsible-arrow {
+            transform: rotate(180deg);
+        }
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #0d1117;
+        }
+        .collapsible.open .collapsible-content {
+            max-height: 2000px;
+        }
+        .collapsible-inner {
+            padding: 20px 25px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            border-top: 1px solid #30363d;
+            margin-top: 50px;
+        }
+        footer a {
+            color: #8b5cf6;
+            text-decoration: none;
+        }
+        footer a:hover { text-decoration: underline; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .progress-steps { flex-wrap: wrap; gap: 15px; justify-content: center; }
+            .progress-steps::before { display: none; }
+            .options-grid { grid-template-columns: 1fr; }
+            .flag-row { flex-direction: column; gap: 8px; }
+            .flag-name { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ATTACK FLOW WIZARD</h1>
+            <p>Interactive Kill Chain Workflow for Purple Suite v4.1</p>
+            <div class="subtitle">
+                NEW: Complete Post-Exploitation Flow with <code>QSCAN</code> Safe Mode
+            </div>
+        </header>
+
+        <!-- Quick Start -->
+        <div class="quick-start">
+            <h3>Two Ways to Use Purple Suite v4.1:</h3>
+            <p><strong>1. Interactive Wizard</strong> - Click START in Attack Console for guided step-by-step flow</p>
+            <p><strong>2. Quick Command</strong> - Type directly in console:</p>
+            <code>qscan &lt;target&gt;</code>
+            <p style="margin-top: 15px; font-size: 0.9em;">QSCAN = Recon + Scan only (NO exploitation) - Safe for initial assessments</p>
+        </div>
+
+        <!-- Flow Progress Bar - Pre-Exploitation -->
+        <div class="flow-progress">
+            <h3>PRE-EXPLOITATION FLOW (Steps 1-6)</h3>
+            <div class="progress-steps">
+                <a href="#step1" class="step-marker active">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Attack Type</div>
+                </a>
+                <a href="#step2" class="step-marker">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Target</div>
+                </a>
+                <a href="#step3" class="step-marker">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Scan Type</div>
+                </a>
+                <a href="#step4" class="step-marker">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Stealth</div>
+                </a>
+                <a href="#step5" class="step-marker">
+                    <div class="step-number">5</div>
+                    <div class="step-label">Options</div>
+                </a>
+                <a href="#step6" class="step-marker">
+                    <div class="step-number">6</div>
+                    <div class="step-label">Execute</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Flow Progress Bar - Post-Exploitation -->
+        <div class="flow-progress" style="margin-top: 15px; border-left: 4px solid #ef4444;">
+            <h3 style="color: #ef4444;">POST-EXPLOITATION FLOW (Steps 7-11) - Full Chain Only</h3>
+            <div class="progress-steps">
+                <a href="#step7" class="step-marker">
+                    <div class="step-number">7</div>
+                    <div class="step-label">Post-Exploit</div>
+                </a>
+                <a href="#step8" class="step-marker">
+                    <div class="step-number">8</div>
+                    <div class="step-label">Extract</div>
+                </a>
+                <a href="#step9" class="step-marker">
+                    <div class="step-number">9</div>
+                    <div class="step-label">Persist</div>
+                </a>
+                <a href="#step10" class="step-marker">
+                    <div class="step-number">10</div>
+                    <div class="step-label">Cover Tracks</div>
+                </a>
+                <a href="#step11" class="step-marker">
+                    <div class="step-number">11</div>
+                    <div class="step-label">Connection</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- STEP 1: Attack Type -->
+        <div class="step-section" id="step1" data-step="STEP 1">
+            <h2>Choose Attack Type</h2>
+            <p class="step-desc">Select what type of operation you want to perform. This determines the full workflow.</p>
+
+            <div class="options-grid">
+                <div class="option-card recommended">
+                    <div class="option-name">[1] FULL CHAIN</div>
+                    <div class="option-desc">Complete kill chain: Recon → Scan → Exploit → Extract → Persist → Cover Tracks. <strong style="color: #ef4444;">WARNING: Active exploitation!</strong></div>
+                </div>
+                <div class="option-card default">
+                    <div class="option-name">[2] QSCAN</div>
+                    <div class="option-desc">Quick Recon + Scan only. <strong style="color: #22c55e;">NO exploitation - Safe for initial assessments.</strong></div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[3] RECON ONLY</div>
+                    <div class="option-desc">Passive/active reconnaissance: DNS, WHOIS, subdomains, technology fingerprinting.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[4] SCAN ONLY</div>
+                    <div class="option-desc">Port scanning, service detection, OS fingerprinting, CVE matching.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[5] EXPLOIT</div>
+                    <div class="option-desc">Vulnerability exploitation with CVSS/EPSS prioritization and auto-exploit selection.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[6] LATERAL</div>
+                    <div class="option-desc">Lateral movement from existing session. Network pivoting and credential reuse.</div>
+                </div>
+            </div>
+
+            <div class="tip-box" style="background: rgba(239, 68, 68, 0.1); border-color: #ef4444;">
+                <div class="tip-icon">&#9888;</div>
+                <div class="tip-text">
+                    <strong style="color: #ef4444;">FULL CHAIN Warning:</strong> Selecting Full Chain will show a confirmation popup before execution. This mode performs active exploitation on the target.
+                </div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">&#8595;</div>
+
+        <!-- STEP 2: Target -->
+        <div class="step-section" id="step2" data-step="STEP 2">
+            <h2>Set Your Target</h2>
+            <p class="step-desc">Enter the IP address, domain, or network range you want to test.</p>
+
+            <div class="options-grid">
+                <div class="option-card">
+                    <div class="option-name">Single IP</div>
+                    <div class="option-desc">Scan one host: <code>192.168.1.1</code></div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">Domain</div>
+                    <div class="option-desc">Scan by domain: <code>example.com</code></div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">CIDR Range</div>
+                    <div class="option-desc">Scan subnet: <code>192.168.1.0/24</code></div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">With -n Flag</div>
+                    <div class="option-desc">Auto-expand IP to /24: <code>192.168.1.1 -n</code></div>
+                </div>
+            </div>
+
+            <div class="flags-section">
+                <h4>Target Flags</h4>
+                <div class="flag-row">
+                    <span class="flag-name">-n, --network</span>
+                    <span class="flag-desc">Expand single IP to /24 network range for network-wide scanning</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">&#8595;</div>
+
+        <!-- STEP 3: Scan Type -->
+        <div class="step-section" id="step3" data-step="STEP 3">
+            <h2>Select Scan Type</h2>
+            <p class="step-desc">Choose the TCP scan technique. Different scans have different stealth profiles.</p>
+
+            <div class="options-grid">
+                <div class="option-card default">
+                    <div class="option-name">[1] TCP SYN</div>
+                    <div class="option-desc">Half-open scan (default). <span class="flag-default">High stealth</span> - Requires admin.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[2] TCP CONNECT</div>
+                    <div class="option-desc">Full TCP handshake. <span style="color: #f59e0b;">Low stealth</span> - No admin required.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[3] FIN</div>
+                    <div class="option-desc">FIN flag only scan. <span class="flag-default">High stealth</span> - Requires admin.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[4] XMAS</div>
+                    <div class="option-desc">FIN/PSH/URG flags. <span class="flag-default">High stealth</span> - Requires admin.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[5] NULL</div>
+                    <div class="option-desc">No flags set. <span class="flag-default">High stealth</span> - Requires admin.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[6] IDLE/ZOMBIE</div>
+                    <div class="option-desc">IPID-based indirect scan. <span style="color: #22c55e;">Very high stealth</span> - Requires admin.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[7] UDP</div>
+                    <div class="option-desc">UDP port scan. <span style="color: #3b82f6;">Medium stealth</span> - Requires admin.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[8] ACK</div>
+                    <div class="option-desc">Firewall rule mapping. <span style="color: #3b82f6;">Medium stealth</span> - Requires admin.</div>
+                </div>
+            </div>
+
+            <div class="skip-notice">
+                <span class="skip-notice-icon">&#10004;</span>
+                <span class="skip-notice-text"><strong>Default:</strong> TCP SYN is selected by default - best balance of speed and stealth.</span>
+            </div>
+        </div>
+
+        <div class="flow-arrow">&#8595;</div>
+
+        <!-- STEP 4: Stealth Profile -->
+        <div class="step-section" id="step4" data-step="STEP 4">
+            <h2>Select Stealth Profile</h2>
+            <p class="step-desc">Choose your evasion level. Higher stealth = slower but harder to detect.</p>
+
+            <div class="stealth-default">
+                <h4>GHOST Mode Selected by Default</h4>
+                <p>Purple Suite uses maximum stealth by default. Packet fragmentation, JA3 morphing, DoH tunneling.</p>
+            </div>
+
+            <div class="options-grid" style="margin-top: 25px;">
+                <div class="option-card default">
+                    <div class="option-name">[1] GHOST</div>
+                    <div class="option-desc">1 thread, 15-30s delays. Packet frag, JA3 morph, DoH. <strong style="color: #22c55e;">Maximum stealth.</strong></div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[2] PHANTOM</div>
+                    <div class="option-desc">2 threads, 10-20s delays. Domain fronting, decoy packets.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[3] SHADOW</div>
+                    <div class="option-desc">3 threads, 5-15s delays. Decoy IPs, TTL randomization.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[4] QUIET</div>
+                    <div class="option-desc">5 threads, 3-8s delays. User-Agent randomization.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[5] NORMAL</div>
+                    <div class="option-desc">30 threads, 1s delay. Standard scanning speed.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">[6] LOUD</div>
+                    <div class="option-desc">100 threads, no delays. <strong style="color: #ef4444;">Maximum speed - WILL trigger IDS!</strong></div>
+                </div>
+            </div>
+
+            <div class="skip-notice">
+                <span class="skip-notice-icon">&#10004;</span>
+                <span class="skip-notice-text"><strong>Default:</strong> GHOST profile is selected by default for maximum evasion.</span>
+            </div>
+        </div>
+
+        <div class="flow-arrow">&#8595;</div>
+
+        <!-- STEP 5: Execute -->
+        <div class="step-section" id="step5" data-step="STEP 5" style="border-left-color: #22c55e;">
+            <h2>Execute & Continue</h2>
+            <p class="step-desc">Run your scan and optionally continue with exploitation.</p>
+
+            <div class="syntax-box" style="border-left-color: #22c55e;">
+                <div class="label">Recommended Command</div>
+                <code>qscan <span class="target">&lt;target&gt;</span> && continue</code>
+            </div>
+
+            <div class="options-grid">
+                <div class="option-card recommended">
+                    <div class="option-name">qscan && continue</div>
+                    <div class="option-desc">Full scan + automatic exploitation of found vulnerabilities.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">qscan only</div>
+                    <div class="option-desc">Just scan, review results before exploiting.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">vulns</div>
+                    <div class="option-desc">After scanning, view discovered vulnerabilities.</div>
+                </div>
+                <div class="option-card">
+                    <div class="option-name">exploits</div>
+                    <div class="option-desc">After scanning, view available exploit modules.</div>
+                </div>
+            </div>
+
+            <div class="flags-section">
+                <h4>Post-Scan Commands</h4>
+                <div class="flag-row">
+                    <span class="flag-name">continue</span>
+                    <span class="flag-desc">Auto-select best exploit and execute kill chain</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">vulns</span>
+                    <span class="flag-desc">List discovered vulnerabilities</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">vulns -c</span>
+                    <span class="flag-desc">Show only CRITICAL vulnerabilities</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">vulns -e</span>
+                    <span class="flag-desc">Show only exploitable vulnerabilities</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">exploits</span>
+                    <span class="flag-desc">List available exploit modules</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">exploits -a</span>
+                    <span class="flag-desc">Show all 100+ exploit modules</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">report executive</span>
+                    <span class="flag-desc">Generate CISO-ready executive report</span>
+                </div>
+                <div class="flag-row">
+                    <span class="flag-name">report technical</span>
+                    <span class="flag-desc">Generate full technical report with CVE details</span>
+                </div>
+            </div>
+
+            <div class="examples-section">
+                <h4>Complete Workflow Examples</h4>
+                <div class="example-row">
+                    <code>qscan 192.168.1.1 && continue</code>
+                    <span class="comment">Full kill chain</span>
+                    <button class="copy-btn" onclick="copyCmd('qscan 192.168.1.1 && continue')">Copy</button>
+                </div>
+                <div class="example-row">
+                    <code>ghost && qscan 192.168.1.1 -n && continue</code>
+                    <span class="comment">Stealth network attack</span>
+                    <button class="copy-btn" onclick="copyCmd('ghost && qscan 192.168.1.1 -n && continue')">Copy</button>
+                </div>
+                <div class="example-row">
+                    <code>qscan 192.168.1.1 && report executive</code>
+                    <span class="comment">Scan + exec report</span>
+                    <button class="copy-btn" onclick="copyCmd('qscan 192.168.1.1 && report executive')">Copy</button>
+                </div>
+                <div class="example-row">
+                    <code>qscan target.com && vulns -c && continue</code>
+                    <span class="comment">Scan, review, exploit</span>
+                    <button class="copy-btn" onclick="copyCmd('qscan target.com && vulns -c && continue')">Copy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Options Section -->
+        <div class="advanced-section">
+            <h2>Advanced Options</h2>
+            <p style="color: #8b949e; margin-bottom: 25px;">Optional configurations for power users. Skip these if you're just getting started.</p>
+
+            <!-- Proxy & Anonymity -->
+            <div class="collapsible">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <h4>Proxy & Anonymity</h4>
+                    <span class="collapsible-arrow">&#9660;</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-inner">
+                        <div class="flag-row">
+                            <span class="flag-name">proxy tor</span>
+                            <span class="flag-desc">Route through Tor network (127.0.0.1:9050)</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">proxy set &lt;host:port&gt;</span>
+                            <span class="flag-desc">Set custom SOCKS5 proxy</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">proxy type &lt;type&gt;</span>
+                            <span class="flag-desc">Proxy type: socks5, socks4, http</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">proxy chain &lt;file&gt;</span>
+                            <span class="flag-desc">Load proxy chain from file</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">proxy on / off</span>
+                            <span class="flag-desc">Enable/disable proxy</span>
+                        </div>
+                        <div class="example-row" style="margin-top: 15px;">
+                            <code>proxy tor && qscan target.com</code>
+                            <span class="comment">Scan through Tor</span>
+                            <button class="copy-btn" onclick="copyCmd('proxy tor && qscan target.com')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evasion Options -->
+            <div class="collapsible">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <h4>IDS/IPS Evasion</h4>
+                    <span class="collapsible-arrow">&#9660;</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-inner">
+                        <div class="flag-row">
+                            <span class="flag-name">evasion ua on</span>
+                            <span class="flag-desc">Randomize User-Agent strings</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">evasion port on</span>
+                            <span class="flag-desc">Randomize source ports</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">evasion frag on</span>
+                            <span class="flag-desc">Enable packet fragmentation</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">evasion decoy on</span>
+                            <span class="flag-desc">Use decoy IPs (requires admin)</span>
+                        </div>
+                        <div class="example-row" style="margin-top: 15px;">
+                            <code>evasion frag on && ghost && qscan 192.168.1.1</code>
+                            <span class="comment">Max evasion</span>
+                            <button class="copy-btn" onclick="copyCmd('evasion frag on && ghost && qscan 192.168.1.1')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TCP Fingerprint Obfuscation -->
+            <div class="collapsible">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <h4>TCP Fingerprint Obfuscation (Advanced Evasion)</h4>
+                    <span class="collapsible-arrow">&#9660;</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-inner">
+                        <p style="color: #8b949e; margin-bottom: 15px;">
+                            Cobalt Strike / Sliver / Silent Trinity level evasion. Changes the entire TCP fingerprint to spoof your OS.
+                        </p>
+                        <div class="flag-row">
+                            <span class="flag-name">TCP Option Order</span>
+                            <span class="flag-desc">Different OS have different option ordering (MSS, SACK, TS, WS)</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">Timestamp Obfuscation</span>
+                            <span class="flag-desc">Hide uptime, defeat clock skew analysis</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">ISN Randomization</span>
+                            <span class="flag-desc">Unpredictable Initial Sequence Numbers</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">Window Size Spoofing</span>
+                            <span class="flag-desc">Match target OS window signatures</span>
+                        </div>
+                        <p style="color: #8b949e; margin-top: 15px;">
+                            <strong>Available Spoof Profiles:</strong> windows_10, windows_server, linux_modern, linux_old, macos, freebsd, ios_device, android
+                        </p>
+                        <p style="color: #22c55e; margin-top: 10px;">
+                            <strong>Defeats:</strong> p0f, Nmap OS detection, JA3/JA3S fingerprinting, IDS correlation
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Exploitation -->
+            <div class="collapsible">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <h4>Manual Exploitation</h4>
+                    <span class="collapsible-arrow">&#9660;</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-inner">
+                        <div class="flag-row">
+                            <span class="flag-name">use &lt;module&gt;</span>
+                            <span class="flag-desc">Select exploit module (e.g., <code>use exploit/windows/smb/ms17_010</code>)</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">set RHOST &lt;ip&gt;</span>
+                            <span class="flag-desc">Set target host</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">set RPORT &lt;port&gt;</span>
+                            <span class="flag-desc">Set target port</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">options</span>
+                            <span class="flag-desc">Show current module options</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">check</span>
+                            <span class="flag-desc">Check if target is vulnerable (no exploit)</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">exploit / run</span>
+                            <span class="flag-desc">Execute the exploit</span>
+                        </div>
+                        <div class="example-row" style="margin-top: 15px;">
+                            <code>use exploit/windows/smb/ms17_010 && set RHOST 192.168.1.1 && exploit</code>
+                            <span class="comment">EternalBlue</span>
+                            <button class="copy-btn" onclick="copyCmd('use exploit/windows/smb/ms17_010 && set RHOST 192.168.1.1 && exploit')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post-Exploitation -->
+            <div class="collapsible">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <h4>Post-Exploitation</h4>
+                    <span class="collapsible-arrow">&#9660;</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-inner">
+                        <div class="flag-row">
+                            <span class="flag-name">sessions</span>
+                            <span class="flag-desc">List active sessions</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">sessions -i &lt;id&gt;</span>
+                            <span class="flag-desc">Interact with session</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">extract -a</span>
+                            <span class="flag-desc">Extract all credentials</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">hashdump</span>
+                            <span class="flag-desc">Dump password hashes</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">persist -m registry</span>
+                            <span class="flag-desc">Install persistence (registry method)</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">loot</span>
+                            <span class="flag-desc">Display collected credentials</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reporting -->
+            <div class="collapsible">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <h4>Reporting</h4>
+                    <span class="collapsible-arrow">&#9660;</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-inner">
+                        <div class="flag-row">
+                            <span class="flag-name">report executive</span>
+                            <span class="flag-desc">CISO-ready 2-3 page summary with risk score, top 5 issues, attack story</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">report technical</span>
+                            <span class="flag-desc">Full technical report with host inventory, CVEs, CIS/NIST/ISO mapping</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">report all</span>
+                            <span class="flag-desc">Generate both executive and technical reports</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">-f json</span>
+                            <span class="flag-desc">Export as JSON for SIEM import</span>
+                        </div>
+                        <div class="flag-row">
+                            <span class="flag-name">-f csv</span>
+                            <span class="flag-desc">Export as CSV for spreadsheets</span>
+                        </div>
+                        <div class="example-row" style="margin-top: 15px;">
+                            <code>report all -f all</code>
+                            <span class="comment">All formats</span>
+                            <button class="copy-btn" onclick="copyCmd('report all -f all')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Purple Suite v4.0 - Command Flow Guide</p>
+            <p><a href="index.html">Back to Documentation Home</a> | <a href="../PURPLE_SUITE_MANUAL.html">Full Manual</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function copyCmd(cmd) {
+            navigator.clipboard.writeText(cmd).then(() => {
+                event.target.textContent = 'Copied!';
+                setTimeout(() => {
+                    event.target.textContent = 'Copy';
+                }, 1500);
+            });
+        }
+
+        function toggleCollapsible(header) {
+            const collapsible = header.parentElement;
+            collapsible.classList.toggle('open');
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Update progress bar on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.step-section');
+            const markers = document.querySelectorAll('.step-marker');
+
+            sections.forEach((section, index) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= 200 && rect.bottom >= 200) {
+                    markers.forEach((m, i) => {
+                        m.classList.remove('active');
+                        if (i < index) m.classList.add('complete');
+                        else m.classList.remove('complete');
+                    });
+                    markers[index].classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

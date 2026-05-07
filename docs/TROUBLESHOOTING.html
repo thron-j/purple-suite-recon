@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Suite - Troubleshooting Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1025 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #422006 100%);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid #f59e0b;
+        }
+        header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        header p { color: #8b949e; font-size: 1.2em; }
+
+        .nav {
+            background: #161b22;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .nav h3 { color: #f59e0b; margin-bottom: 15px; font-size: 0.9em; text-transform: uppercase; }
+        .nav-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav a {
+            color: #8b949e;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #21262d;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav a:hover { background: #f59e0b; color: #000; }
+
+        .faq-section {
+            margin-bottom: 40px;
+        }
+        .faq-section h2 {
+            color: #f59e0b;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #30363d;
+        }
+
+        .faq-item {
+            background: #161b22;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid #30363d;
+        }
+        .faq-question {
+            padding: 20px 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        .faq-question:hover { background: #21262d; }
+        .faq-question h3 {
+            color: #e2e8f0;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .faq-icon { color: #ef4444; font-size: 1.2em; }
+        .faq-toggle {
+            color: #f59e0b;
+            font-size: 1.5em;
+            transition: transform 0.3s;
+        }
+        .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s;
+            background: #0d1117;
+        }
+        .faq-item.open .faq-answer {
+            padding: 20px 25px;
+            max-height: 1000px;
+        }
+        .faq-answer p {
+            color: #b0b8c1;
+            margin-bottom: 15px;
+        }
+        .faq-answer p:last-child { margin-bottom: 0; }
+
+        .solution {
+            background: #21262d;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-left: 4px solid #22c55e;
+        }
+        .solution-title {
+            color: #22c55e;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .solution code {
+            background: #0d1117;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #f59e0b;
+        }
+
+        .cmd-block {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-family: 'Consolas', monospace;
+            margin: 10px 0;
+            color: #22c55e;
+            overflow-x: auto;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            gap: 12px;
+        }
+        .warning-box .icon { color: #ef4444; font-size: 1.2em; }
+        .warning-box .text { color: #fca5a5; }
+
+        .tip-box {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid #22c55e;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            gap: 12px;
+        }
+        .tip-box .icon { color: #22c55e; font-size: 1.2em; }
+        .tip-box .text { color: #86efac; }
+
+        .requirements-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .requirements-table th {
+            text-align: left;
+            padding: 12px 15px;
+            background: #0d1117;
+            color: #f59e0b;
+        }
+        .requirements-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #30363d;
+        }
+        .req-ok { color: #22c55e; }
+        .req-min { color: #f59e0b; }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            border-top: 1px solid #30363d;
+            margin-top: 50px;
+        }
+        footer a { color: #f59e0b; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TROUBLESHOOTING</h1>
+            <p>Common issues and solutions</p>
+        </header>
+
+        <div class="nav">
+            <h3>Jump To</h3>
+            <div class="nav-grid">
+                <a href="#installation">Installation</a>
+                <a href="#startup">Startup Issues</a>
+                <a href="#scanning">Scanning</a>
+                <a href="#network">Network</a>
+                <a href="#proxy">Proxy & Anonymity</a>
+                <a href="#performance">Performance</a>
+                <a href="#requirements">Requirements</a>
+            </div>
+        </div>
+
+        <!-- Installation Issues -->
+        <div class="faq-section" id="installation">
+            <h2>&#128230; Installation Issues</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> "Python not found" error</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>This error occurs when Python is not installed or not in your system PATH.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution</div>
+                        <p>1. Download Python 3.8+ from <code>python.org/downloads</code></p>
+                        <p>2. During installation, check "Add Python to PATH"</p>
+                        <p>3. Restart your terminal/command prompt</p>
+                        <p>4. Verify with:</p>
+                        <div class="cmd-block">python --version</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> "pip install" fails with permission error</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Permission denied when installing packages.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution</div>
+                        <p>Run the command prompt as Administrator, or use:</p>
+                        <div class="cmd-block">pip install --user -r requirements.txt</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Missing module errors (tkinter, etc.)</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Some Python installations don't include tkinter by default.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution (Windows)</div>
+                        <p>Reinstall Python and ensure "tcl/tk and IDLE" is checked during installation.</p>
+                    </div>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution (Linux)</div>
+                        <div class="cmd-block">sudo apt-get install python3-tk</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Startup Issues -->
+        <div class="faq-section" id="startup">
+            <h2>&#128187; Startup Issues</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Window doesn't appear or closes immediately</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>The GUI may be crashing due to missing dependencies or errors.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution</div>
+                        <p>1. Open command prompt in the Purple Suite folder</p>
+                        <p>2. Run manually to see errors:</p>
+                        <div class="cmd-block">python purple_suite_gui.py</div>
+                        <p>3. Check for error messages and install missing packages</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> "Module not loaded" warnings in console</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Some optional modules failed to load. The application will still work but with reduced functionality.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution</div>
+                        <p>This is usually fine - optional modules enhance functionality but aren't required.</p>
+                        <p>To install all dependencies:</p>
+                        <div class="cmd-block">pip install -r requirements.txt</div>
+                    </div>
+                    <div class="tip-box">
+                        <span class="icon">&#128161;</span>
+                        <span class="text">The core scanning and exploit features work without optional modules.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanning Issues -->
+        <div class="faq-section" id="scanning">
+            <h2>&#128269; Scanning Issues</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Scan finds no open ports</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>The target may be blocking scans, or there's a network connectivity issue.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Verify target is reachable:</p>
+                        <div class="cmd-block">ping [target-ip]</div>
+                        <p>2. Try a slower, stealthier scan:</p>
+                        <div class="cmd-block">scan [target] -T1 -sS</div>
+                        <p>3. Check if firewall is blocking your scan traffic</p>
+                        <p>4. Try scanning specific known ports:</p>
+                        <div class="cmd-block">scan [target] -p 22,80,443,3389</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Scan is very slow</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Scan speed depends on stealth mode, network latency, and target response.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Check your stealth mode - "paranoid" is intentionally very slow</p>
+                        <p>2. For faster scans in lab environments:</p>
+                        <div class="cmd-block">scan [target] -A -T4</div>
+                        <p>3. Scan fewer ports:</p>
+                        <div class="cmd-block">scan [target] -p 1-1000</div>
+                    </div>
+                    <div class="warning-box">
+                        <span class="icon">&#9888;</span>
+                        <span class="text">Faster scans are louder and more likely to trigger IDS alerts.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> "Connection timeout" errors</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>The target is not responding within the timeout period.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Increase timeout with slower timing:</p>
+                        <div class="cmd-block">scan [target] -T1</div>
+                        <p>2. Verify target is online</p>
+                        <p>3. Check your network connection</p>
+                        <p>4. Target may be actively blocking your IP</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Issues -->
+        <div class="faq-section" id="network">
+            <h2>&#127760; Network Issues</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Can't reach target (internal network)</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>You may not be on the same network as the target.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Verify you're on the correct network/VPN</p>
+                        <p>2. Check your IP address:</p>
+                        <div class="cmd-block">ipconfig (Windows) / ip addr (Linux)</div>
+                        <p>3. Ensure target IP is in the same subnet or routable</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Blocked by firewall/IDS</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Your scans are being detected and blocked.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Use ghost mode for maximum stealth:</p>
+                        <div class="cmd-block">ghost</div>
+                        <div class="cmd-block">attack [target] -g</div>
+                        <p>2. Slow down your scans:</p>
+                        <div class="cmd-block">scan [target] -T0</div>
+                        <p>3. Try different source ports or decoys</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proxy Issues -->
+        <div class="faq-section" id="proxy">
+            <h2>&#128272; Proxy & Anonymity Issues</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Tor proxy not working</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Tor service must be running for <code>proxy tor</code> to work.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Install Tor Browser or Tor service</p>
+                        <p>2. Start Tor service:</p>
+                        <div class="cmd-block"># Windows: Start Tor Browser
+# Linux: sudo systemctl start tor</div>
+                        <p>3. Verify Tor is listening on port 9050:</p>
+                        <div class="cmd-block">netstat -an | grep 9050</div>
+                        <p>4. Then enable in Purple Suite:</p>
+                        <div class="cmd-block">proxy tor</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Proxy chain not working</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Proxy chain file must be properly formatted.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solution</div>
+                        <p>Create a proxy file with one proxy per line in format:</p>
+                        <div class="cmd-block">socks5 127.0.0.1 9050
+socks5 192.168.1.100 1080
+http 10.0.0.1 8080</div>
+                        <p>Then load it:</p>
+                        <div class="cmd-block">proxy chain proxies.txt</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Scans through proxy are very slow</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Proxies add latency to every connection. This is expected behavior.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Use faster proxy servers (closer geographic location)</p>
+                        <p>2. Reduce the number of proxy hops</p>
+                        <p>3. Scan fewer ports when using proxies:</p>
+                        <div class="cmd-block">proxy on && scan [target] -p 22,80,443,3306</div>
+                        <p>4. Accept slower speeds - this is the trade-off for anonymity</p>
+                    </div>
+                    <div class="tip-box">
+                        <span class="icon">&#128161;</span>
+                        <span class="text">Tor routing typically adds 2-5 seconds latency per connection. Plan your scans accordingly.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Target blocking Tor exit nodes</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Many services block known Tor exit nodes.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Use a private VPN or proxy instead of Tor</p>
+                        <p>2. Use residential proxies (harder to block)</p>
+                        <p>3. For internal pentests, request your IP be whitelisted</p>
+                        <div class="cmd-block">proxy set my-vpn-server.com:1080
+proxy type socks5
+proxy on</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Issues -->
+        <div class="faq-section" id="performance">
+            <h2>&#9889; Performance Issues</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> Application freezes during scan</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Heavy scans can temporarily make the GUI unresponsive.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Wait - the scan is running in the background</p>
+                        <p>2. Use Quick Scan instead of Master Pentest for faster results</p>
+                        <p>3. Reduce thread count by using slower timing (-T1 or -T2)</p>
+                    </div>
+                    <div class="tip-box">
+                        <span class="icon">&#128161;</span>
+                        <span class="text">The progress bar and status text update as the scan progresses. Give it time.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <h3><span class="faq-icon">&#10060;</span> High CPU/memory usage</h3>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Aggressive scans with many threads use significant resources.</p>
+                    <div class="solution">
+                        <div class="solution-title">&#9989; Solutions</div>
+                        <p>1. Use polite or normal stealth mode instead of aggressive/insane</p>
+                        <p>2. Scan smaller IP ranges</p>
+                        <p>3. Close other applications during intensive scans</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Requirements -->
+        <div class="faq-section" id="requirements">
+            <h2>&#128736; System Requirements</h2>
+
+            <table class="requirements-table">
+                <tr>
+                    <th>Component</th>
+                    <th>Minimum</th>
+                    <th>Recommended</th>
+                </tr>
+                <tr>
+                    <td>Python</td>
+                    <td class="req-min">3.8</td>
+                    <td class="req-ok">3.10+</td>
+                </tr>
+                <tr>
+                    <td>RAM</td>
+                    <td class="req-min">4 GB</td>
+                    <td class="req-ok">8 GB+</td>
+                </tr>
+                <tr>
+                    <td>CPU</td>
+                    <td class="req-min">Dual Core</td>
+                    <td class="req-ok">Quad Core+</td>
+                </tr>
+                <tr>
+                    <td>Display</td>
+                    <td class="req-min">1280x720</td>
+                    <td class="req-ok">1920x1080</td>
+                </tr>
+                <tr>
+                    <td>Network</td>
+                    <td class="req-min">Any</td>
+                    <td class="req-ok">Low latency</td>
+                </tr>
+                <tr>
+                    <td>OS</td>
+                    <td class="req-min">Windows 10 / Linux</td>
+                    <td class="req-ok">Windows 11 / Kali Linux</td>
+                </tr>
+            </table>
+
+            <div class="tip-box">
+                <span class="icon">&#128161;</span>
+                <span class="text"><strong>Still having issues?</strong> Run Purple Suite from command line to see detailed error messages: <code>python purple_suite_gui.py</code></span>
+            </div>
+        </div>
+
+        <footer>
+            <p>Purple Suite v4.0 - Troubleshooting Guide</p>
+            <p><a href="index.html">Back to Documentation Home</a> | <a href="../QUICK_START.html">Quick Start Guide</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleFaq(element) {
+            const faqItem = element.parentElement;
+            faqItem.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
