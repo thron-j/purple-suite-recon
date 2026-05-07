@@ -34,3 +34,26 @@ loot/*.json
 # Persistent settings (created by Settings tab)
 ~/.purple_suite/
 settings.json
+
+# === Public edition: never publish these directories ===
+# (Local files preserved; just untracked from this repo)
+modules/auxiliary/
+modules/exploits/
+modules/persistence/
+modules/post/
+modules/lateral/
+modules/c2_manager.py
+modules/c2_agent_framework.py
+modules/exploit_framework.py
+modules/exploit_db.py
+modules/exploit_implementations.py
+modules/cve_intel.py
+core/post_exploitation.py
+core/advanced_postex.py
+core/attack_executor.py
+core/attack_planner.py
+core/attack_graph.py
+core/agent_tasking.py
+core/privilege_graph.py
+tests/test_real_exploits.py
+loot/*.json
