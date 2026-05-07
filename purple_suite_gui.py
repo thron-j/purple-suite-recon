@@ -319,6 +319,13 @@ class PurpleSuiteGUI:
             self._init_core_components()
         self.exploit_framework = None  # Initialize early, will be set in _create_exploit_tab if available
         self.c2_manager = None  # Initialize early, will be set in _create_c2_tab if available
+
+        # Load persisted API keys into env on startup so passive intel modules
+        # have credentials available even before the Settings tab is opened.
+        try:
+            self._settings_apply_to_env(self._settings_load())
+        except Exception:
+            pass
         # Proxy/Stealth configuration
         self.proxy_config = {
             'enabled': False,
@@ -677,8 +684,115 @@ class PurpleSuiteGUI:
             }
             progress = phase_progress.get(phase, 0)
             self.root.after(0, lambda: self.progress_var.set(progress))
+
+            # Cross-population: when recon / scanning / intel finishes,
+            # push the new findings into the Exploit Console and C2 panels
+            # so operators don't have to manually copy IPs and CVEs.
+            if phase in {'recon', 'scanning', 'intelligence', 'attack_surface', 'cve_correlation'}:
+                self.root.after(200, self._cross_populate_from_recon)
         except Exception:
             pass
+
+    def _cross_populate_from_recon(self):
+        """After recon/intel phases, populate downstream tabs.
+
+        - Exploit Console: pre-load search with the highest-CVSS CVE/exploit
+          discovered, log a summary of matched exploits per host.
+        - C2 Console: log the top lateral-movement paths so an operator can
+          plan agent placement.
+        - Mission Control activity feed: highlight any compromised hosts.
+        """
+        if not self.orchestrator:
+            return
+        try:
+            state = self.orchestrator.state
+        except Exception:
+            return
+
+        # 1. Summarise discovered exploits + push into Exploit Console
+        exploit_lines = []
+        all_exploits = []
+        for ip, profile in (state.hosts or {}).items():
+            for exp in (profile.exploits or []):
+                if not isinstance(exp, dict):
+                    continue
+                eid = exp.get('id', exp.get('cve', '?'))
+                exploit_lines.append((ip, eid, exp.get('reliability', '?')))
+                all_exploits.append(exp)
+
+        if exploit_lines and hasattr(self, 'exploit_console') and self.exploit_console:
+            try:
+                self._exploit_log("", "info")
+                self._exploit_log(
+                    f"[recon→exploit] {len(exploit_lines)} potential exploit match(es) across "
+                    f"{len({l[0] for l in exploit_lines})} host(s):", "success")
+                for ip, eid, reliab in exploit_lines[:15]:
+                    self._exploit_log(f"  {ip:<18}  {eid:<55}  ({reliab})", "info")
+                if len(exploit_lines) > 15:
+                    self._exploit_log(f"  ... +{len(exploit_lines)-15} more — type `list` to browse all", "dim")
+                # Pre-fill the search box with the top-priority exploit's keyword
+                if all_exploits and hasattr(self, 'exploit_search_var'):
+                    top_id = all_exploits[0].get('id', '')
+                    if top_id:
+                        # Use just the trailing path segment for fuzzy match
+                        keyword = top_id.split('/')[-1] if '/' in top_id else top_id
+                        self.exploit_search_var.set(keyword)
+                        self._exploit_log(f"  Search pre-filled with: '{keyword}' — adjust as needed.", "warning")
+            except Exception:
+                pass
+
+        # 2. Push lateral movement paths into the C2 console
+        lateral = []
+        for ip, profile in (state.hosts or {}).items():
+            for path in (getattr(profile, 'lateral_paths', None) or []):
+                if isinstance(path, dict):
+                    lateral.append((ip, path.get('target', '?'), path.get('technique', '?')))
+
+        if lateral and hasattr(self, 'c2_console') and self.c2_console:
+            try:
+                self._c2_log("", "info")
+                self._c2_log(
+                    f"[recon→c2] {len(lateral)} lateral movement path(s) discovered:", "success")
+                seen = set()
+                for src, dst, tech in lateral[:20]:
+                    key = (src, dst, tech)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    self._c2_log(f"  {src:<18} ─[{tech}]→ {dst}", "info")
+                self._c2_log(
+                    "  Place an agent on the source host then run `module <technique>` "
+                    "to traverse the path.", "warning")
+            except Exception:
+                pass
+
+        # 3. Compromised hosts → Mission Control activity feed
+        compromised = [ip for ip, p in (state.hosts or {}).items() if getattr(p, 'compromised', False)]
+        if compromised and hasattr(self, 'activity_log'):
+            try:
+                self.activity_log.insert(
+                    'end',
+                    f"[!] {len(compromised)} compromised host(s): " + ', '.join(compromised[:5]) +
+                    ('' if len(compromised) <= 5 else f' (+{len(compromised)-5} more)') + '\n',
+                    'warning',
+                )
+            except Exception:
+                pass
+
+        # 4. Top CVE summary into Recon tab status (if widget exists)
+        critical_cves = []
+        for ip, profile in (state.hosts or {}).items():
+            for cve in (profile.cves or []):
+                if isinstance(cve, dict) and cve.get('cvss', 0) >= 9.0:
+                    critical_cves.append((ip, cve.get('cve_id', '?'), cve.get('cvss', 0)))
+        if critical_cves and hasattr(self, 'console') and self.console:
+            try:
+                self.console.insert('end', '\n[*] Critical-severity CVEs (CVSS >= 9.0):\n', 'warning')
+                for ip, cid, cvss in critical_cves[:10]:
+                    self.console.insert('end', f'    {ip:<18}  {cid:<20}  CVSS {cvss}\n', 'error')
+                self.console.see('end')
+            except Exception:
+                pass
 
     def _update_header_stats(self):
         """Update the header stats from orchestrator data"""
@@ -1379,6 +1493,7 @@ class PurpleSuiteGUI:
         self._create_infrastructure_tab()
         self._create_exploit_tab()
         self._create_c2_tab()
+        self._create_settings_tab()
         self._create_help_tab()
         
     def _create_header(self, parent):
@@ -2134,7 +2249,38 @@ class PurpleSuiteGUI:
                   bg=self.colors['purple'], fg='#fff', padx=10,
                   command=self._handle_exploit_console_input, relief='flat').pack(side='left')
 
-        self._exploit_log("Interactive console ready. Type 'help' for commands.", "info")
+        # Friendly startup banner — tells the operator what's loaded and the
+        # exact next commands to type. Replaces the bare "type help" prompt
+        # that left users stuck (May 2026).
+        try:
+            from exploit_framework import EXPLOIT_DATABASE
+            total = len(EXPLOIT_DATABASE)
+            platforms = {}
+            for m in EXPLOIT_DATABASE.values():
+                platforms[m.platform or '?'] = platforms.get(m.platform or '?', 0) + 1
+            plat_summary = ', '.join(f'{n} {p}' for p, n in sorted(platforms.items(), key=lambda x: -x[1]))
+        except Exception:
+            total = '?'
+            plat_summary = ''
+        banner = [
+            "═══════════════════════════════════════════════════════════════",
+            "  EXPLOIT CONSOLE  ·  Purple Suite",
+            "═══════════════════════════════════════════════════════════════",
+            f"  {total} modules loaded" + (f"  ({plat_summary})" if plat_summary else ""),
+            "",
+            "  QUICK START",
+            "    1.  list                — see everything that's available",
+            "    2.  search <keyword>    — narrow down (e.g. 'search rce', 'search smb')",
+            "    3.  use <module>        — pick one (fuzzy: 'use eternalblue')",
+            "    4.  set RHOSTS <ip>     — set the target",
+            "    5.  check               — verify before exploiting",
+            "    6.  run                 — fire",
+            "",
+            "  Type 'help' anytime for the full command reference.",
+            "═══════════════════════════════════════════════════════════════",
+        ]
+        for line in banner:
+            self._exploit_log(line, "info")
 
     def _create_c2_tab(self):
         """C2/Agent Management Tab - Empire-style interface"""
@@ -2249,9 +2395,42 @@ class PurpleSuiteGUI:
                   bg=self.colors['danger'], fg='#fff', padx=10,
                   command=self._execute_agent_cmd, relief='flat').pack(side='left')
 
+        # Friendly C2 startup banner — replaces the silent empty console
+        # that left operators wondering where to start.
+        banner_lines = [
+            "═══════════════════════════════════════════════════════════════",
+            "  C2 / AGENTS  ·  Purple Suite",
+            "═══════════════════════════════════════════════════════════════",
+            "",
+            "  QUICK START (top → bottom)",
+            "    1. Click NEW LISTENER (top-left). Wizard opens with sane defaults.",
+            "    2. Select the new listener row, click START.",
+            "    3. Generate an agent stager (use the orchestrator's agent_tasking module).",
+            "    4. Wait for check-in — agents appear in the AGENTS panel.",
+            "    5. Double-click an agent to interact, OR select it and click INTERACT.",
+            "    6. Run post-ex modules from the Post-Exploitation panel below.",
+            "",
+            "  AGENT COMMANDS (after selecting an agent)",
+            "    shell <cmd>             Run a shell command",
+            "    upload <local> <remote> Push a file",
+            "    download <remote>       Pull a file to ./loot/",
+            "    screenshot              Capture desktop",
+            "    persist <method>        Install persistence (registry/schtask/cron/...)",
+            "    module <name>           Run post-ex module (hashdump, dcsync, etc.)",
+            "    kill                    Terminate agent",
+            "",
+            "  Listeners are NOT auto-started. Always select + START before",
+            "  generating an agent. Agents to a stopped listener never check in.",
+            "═══════════════════════════════════════════════════════════════",
+        ]
+        for line in banner_lines:
+            self._c2_log(line, "info")
+
     # Exploit Framework helper methods
     def _populate_exploits(self):
         """Populate exploit tree with available modules"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         for item in self.exploit_tree.get_children():
             self.exploit_tree.delete(item)
 
@@ -2260,6 +2439,8 @@ class PurpleSuiteGUI:
 
     def _search_exploits(self):
         """Search exploits"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         query = self.exploit_search_var.get().lower()
         for item in self.exploit_tree.get_children():
             self.exploit_tree.delete(item)
@@ -2272,6 +2453,8 @@ class PurpleSuiteGUI:
 
     def _select_exploit(self, event=None):
         """Select an exploit module"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         selection = self.exploit_tree.selection()
         if not selection:
             return
@@ -2323,6 +2506,8 @@ class PurpleSuiteGUI:
 
     def _check_exploit(self):
         """Check if target is vulnerable"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         if not self.exploit_framework or not self.exploit_framework.current_module:
             self._exploit_log("No module selected", "error")
             return
@@ -2344,6 +2529,8 @@ class PurpleSuiteGUI:
 
     def _run_exploit(self):
         """Run the selected exploit"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         if not self.exploit_framework or not self.exploit_framework.current_module:
             self._exploit_log("No module selected", "error")
             return
@@ -2363,6 +2550,8 @@ class PurpleSuiteGUI:
 
     def _exploit_log(self, message: str, level: str = "info"):
         """Log to exploit console"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         timestamp = datetime.now().strftime('%H:%M:%S')
         prefix = {'info': '[*]', 'success': '[+]', 'warning': '[!]', 'error': '[-]'}.get(level, '[*]')
         self.exploit_console.insert('end', f"{timestamp} {prefix} {message}\n", level)
@@ -2370,6 +2559,8 @@ class PurpleSuiteGUI:
 
     def _handle_exploit_console_input(self, event=None):
         """Execute one command from the exploit console command strip."""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         cmd = self.exploit_console_var.get().strip()
         if not cmd:
             return 'break'
@@ -2391,6 +2582,8 @@ class PurpleSuiteGUI:
 
     def _exploit_history_up(self, event=None):
         """Navigate exploit-console history upward."""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         if self.exploit_console_history and self.exploit_console_history_index > 0:
             self.exploit_console_history_index -= 1
             self.exploit_console_var.set(self.exploit_console_history[self.exploit_console_history_index])
@@ -2398,6 +2591,8 @@ class PurpleSuiteGUI:
 
     def _exploit_history_down(self, event=None):
         """Navigate exploit-console history downward."""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         if self.exploit_console_history_index < len(self.exploit_console_history) - 1:
             self.exploit_console_history_index += 1
             self.exploit_console_var.set(self.exploit_console_history[self.exploit_console_history_index])
@@ -2408,6 +2603,8 @@ class PurpleSuiteGUI:
 
     def _run_exploit_console_command(self, cmd: str):
         """Route exploit-console commands to existing UI/controller methods."""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         parts = cmd.split()
         if not parts:
             return
@@ -2423,7 +2620,56 @@ class PurpleSuiteGUI:
             query = ' '.join(args).strip()
             self.exploit_search_var.set(query)
             self._search_exploits()
-            self._exploit_log(f"Search updated: {query or '(all modules)'}", "info")
+            # Also print the matches in the console so the user has a list
+            try:
+                from exploit_framework import find_exploits
+                matches = find_exploits(query)
+                if not matches:
+                    self._exploit_log(f"No modules matched '{query}'.", "warning")
+                else:
+                    self._exploit_log(f"{len(matches)} match(es) for '{query}':", "info")
+                    for m in matches[:25]:
+                        self._exploit_log(f"  {m.id:<55} ({m.platform})", "dim")
+                    if len(matches) > 25:
+                        self._exploit_log(f"  ... +{len(matches)-25} more — narrow your search", "dim")
+            except Exception as exc:
+                self._exploit_log(f"Search updated: {query or '(all modules)'}", "info")
+        elif command in {'list', 'ls', 'modules'}:
+            try:
+                from exploit_framework import EXPLOIT_DATABASE
+                # Optional platform filter: `list windows`
+                platform = args[0].lower() if args else None
+                modules = sorted(EXPLOIT_DATABASE.values(), key=lambda m: m.id)
+                if platform:
+                    modules = [m for m in modules if (m.platform or '').lower() == platform]
+                self._exploit_log(
+                    f"{len(modules)} module(s)" + (f" on {platform}" if platform else "") + ":",
+                    "success",
+                )
+                # Group by platform for readability
+                from collections import defaultdict as _dd
+                groups = _dd(list)
+                for m in modules:
+                    groups[m.platform or '?'].append(m)
+                for plat in sorted(groups):
+                    self._exploit_log(f"  --- {plat.upper()} ({len(groups[plat])}) ---", "warning")
+                    for m in groups[plat]:
+                        cve = (m.cve[0] if m.cve else '')[:18]
+                        self._exploit_log(f"    {m.id:<55} {cve}", "dim")
+            except Exception as exc:
+                self._exploit_log(f"Could not list modules: {exc}", "error")
+        elif command in {'count', 'stats'}:
+            try:
+                from exploit_framework import EXPLOIT_DATABASE
+                total = len(EXPLOIT_DATABASE)
+                by_platform = {}
+                for m in EXPLOIT_DATABASE.values():
+                    by_platform[m.platform or '?'] = by_platform.get(m.platform or '?', 0) + 1
+                self._exploit_log(f"Total modules registered: {total}", "success")
+                for plat, n in sorted(by_platform.items(), key=lambda x: -x[1]):
+                    self._exploit_log(f"  {plat:<10} {n}", "info")
+            except Exception as exc:
+                self._exploit_log(f"Could not count: {exc}", "error")
         elif command == 'use':
             if not args:
                 self._exploit_log("Usage: use <module_id_or_partial>", "warning")
@@ -2456,12 +2702,53 @@ class PurpleSuiteGUI:
 
     def _show_exploit_console_help(self):
         """Print exploit-console command help."""
-        help_text = (
-            "Commands: search <text>, use <module>, info [module], set RHOSTS <host>, "
-            "set RPORT <port>, show options, check, run, agents, interact <agent_id>, "
-            "shell <command>, clear"
-        )
-        self.exploit_console.insert('end', help_text + "\n", 'dim')
+        lines = [
+            "",
+            "═══════════════════════════════════════════════════════════════",
+            "  EXPLOIT CONSOLE — COMMAND REFERENCE",
+            "═══════════════════════════════════════════════════════════════",
+            "",
+            "  DISCOVERY",
+            "    list                    Show every registered module",
+            "    list windows            Filter by platform (windows/linux/multi)",
+            "    search <keyword>        Fuzzy search ID, name, CVE, description",
+            "    count                   Module statistics by platform",
+            "",
+            "  MODULE SELECTION",
+            "    use <module>            Select a module (accepts fuzzy: 'zerologon', 'eternalblue')",
+            "    use exploit/windows/cve_2020_1472_zerologon",
+            "    info [module]           Show details (or 'info' for current selection)",
+            "    show options            Show current RHOSTS / RPORT",
+            "",
+            "  CONFIGURATION",
+            "    set RHOSTS <host>       Set target host(s)",
+            "    set RPORT <port>        Set target port",
+            "",
+            "  EXECUTION",
+            "    check                   Verify target is vulnerable (no exploitation)",
+            "    run / exploit           Launch the loaded module",
+            "",
+            "  POST-EXPLOITATION",
+            "    agents                  List active agents/sessions",
+            "    interact <agent_id>     Switch to an agent's interactive shell",
+            "    shell <command>         Run shell command on the active agent",
+            "",
+            "  HOUSEKEEPING",
+            "    clear / cls             Clear this console",
+            "    help / ?                This help",
+            "",
+            "  EXAMPLES",
+            "    > search rce",
+            "    > use log4shell",
+            "    > set RHOSTS 10.0.0.5",
+            "    > check",
+            "    > run",
+            "",
+            "═══════════════════════════════════════════════════════════════",
+            "",
+        ]
+        for line in lines:
+            self.exploit_console.insert('end', line + "\n", 'dim')
 
     def _handle_exploit_set(self, args: List[str]):
         """Set existing exploit option fields from console input."""
@@ -2512,6 +2799,8 @@ class PurpleSuiteGUI:
 
     def _interact_agent_from_exploit_console(self, args: List[str]):
         """Select an agent for later shell/module commands."""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         if not args:
             self._exploit_log("Usage: interact <agent_id>", "warning")
             return
@@ -2540,6 +2829,8 @@ class PurpleSuiteGUI:
     # C2 helper methods
     def _populate_post_modules(self):
         """Populate post-exploitation modules tree"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         for item in self.post_tree.get_children():
             self.post_tree.delete(item)
 
@@ -2547,17 +2838,132 @@ class PurpleSuiteGUI:
             self.post_tree.insert('', 'end', values=(module_id, module.get('name', ''), module.get('platform', '')))
 
     def _create_listener(self):
-        """Create a new listener"""
+        """Create a new listener with a configuration wizard.
+
+        Replaces the silent auto-generation pattern (May 2026): operators
+        couldn't tell what type/host/port the listener used. Now they get
+        a dialog with sane defaults + inline guidance.
+        """
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         if not self.c2_manager:
             self._c2_log("C2 not available", "error")
             return
 
-        listener_id = self.c2_manager.create_listener("listener_" + datetime.now().strftime('%H%M%S'))
-        self._refresh_listeners()
-        self._c2_log(f"Listener created: {listener_id}", "success")
+        wiz = tk.Toplevel(self.root)
+        wiz.title("New Listener")
+        wiz.configure(bg=self.colors['panel'])
+        wiz.geometry("520x380")
+        wiz.transient(self.root)
+        wiz.grab_set()
+
+        outer = tk.Frame(wiz, bg=self.colors['panel'], padx=24, pady=20)
+        outer.pack(fill='both', expand=True)
+
+        tk.Label(outer, text='New C2 Listener',
+                 font=('Segoe UI', 14, 'bold'),
+                 bg=self.colors['panel'],
+                 fg=self.colors.get('purple', '#8b5cf6')).pack(anchor='w', pady=(0, 4))
+        tk.Label(outer, text='HTTP/S = most reliable. DNS = covert. TCP = internal pivots only.',
+                 font=('Segoe UI', 9),
+                 bg=self.colors['panel'],
+                 fg=self.colors.get('dim', '#94a3b8')).pack(anchor='w', pady=(0, 16))
+
+        # Name
+        tk.Label(outer, text='Name:', bg=self.colors['panel'],
+                 fg=self.colors.get('text', '#e2e8f0'),
+                 font=('Segoe UI', 10)).pack(anchor='w', pady=(0, 2))
+        name_var = tk.StringVar(value="listener_" + datetime.now().strftime('%H%M%S'))
+        ttk.Entry(outer, textvariable=name_var, font=('Consolas', 10), width=46).pack(fill='x', pady=(0, 12))
+
+        # Type
+        tk.Label(outer, text='Type:', bg=self.colors['panel'],
+                 fg=self.colors.get('text', '#e2e8f0'),
+                 font=('Segoe UI', 10)).pack(anchor='w', pady=(0, 2))
+        type_var = tk.StringVar(value='http')
+        type_combo = ttk.Combobox(outer, textvariable=type_var,
+                                  values=['http', 'https', 'dns', 'tcp'],
+                                  state='readonly', font=('Consolas', 10))
+        type_combo.pack(fill='x', pady=(0, 12))
+
+        # Host
+        tk.Label(outer, text='Bind Host:', bg=self.colors['panel'],
+                 fg=self.colors.get('text', '#e2e8f0'),
+                 font=('Segoe UI', 10)).pack(anchor='w', pady=(0, 2))
+        host_var = tk.StringVar(value='0.0.0.0')
+        ttk.Entry(outer, textvariable=host_var, font=('Consolas', 10), width=46).pack(fill='x', pady=(0, 12))
+
+        # Port — auto-update default when type changes
+        tk.Label(outer, text='Port:', bg=self.colors['panel'],
+                 fg=self.colors.get('text', '#e2e8f0'),
+                 font=('Segoe UI', 10)).pack(anchor='w', pady=(0, 2))
+        port_var = tk.StringVar(value='80')
+        port_entry = ttk.Entry(outer, textvariable=port_var, font=('Consolas', 10), width=46)
+        port_entry.pack(fill='x', pady=(0, 4))
+
+        type_defaults = {'http': '80', 'https': '443', 'dns': '53', 'tcp': '4444'}
+        def _on_type_change(*_):
+            port_var.set(type_defaults.get(type_var.get(), '80'))
+        type_var.trace_add('write', _on_type_change)
+
+        hint_var = tk.StringVar(value='HTTP listeners survive most egress filters and use port 80 by default.')
+        tk.Label(outer, textvariable=hint_var,
+                 font=('Segoe UI', 8, 'italic'),
+                 bg=self.colors['panel'],
+                 fg=self.colors.get('dim', '#94a3b8'),
+                 wraplength=460,
+                 justify='left').pack(anchor='w', pady=(0, 16))
+        type_hints = {
+            'http':  'HTTP listeners survive most egress filters and use port 80 by default.',
+            'https': 'HTTPS listeners need a TLS cert (auto-generated if not provided).',
+            'dns':   'DNS listeners are slow but very covert. Requires you to control the NS record.',
+            'tcp':   'TCP listeners are for internal pivots only. Won\'t survive most firewalls.',
+        }
+        def _on_hint(*_):
+            hint_var.set(type_hints.get(type_var.get(), ''))
+        type_var.trace_add('write', _on_hint)
+
+        # Buttons
+        btn_row = tk.Frame(outer, bg=self.colors['panel'])
+        btn_row.pack(fill='x', pady=(8, 0))
+
+        def _create():
+            try:
+                lid = self.c2_manager.create_listener(
+                    name_var.get().strip() or 'listener',
+                    listener_type=type_var.get(),
+                    host=host_var.get().strip() or '0.0.0.0',
+                    port=int(port_var.get()),
+                )
+                self._refresh_listeners()
+                self._c2_log(
+                    f"Listener created: {lid} ({type_var.get()}://{host_var.get()}:{port_var.get()})",
+                    "success",
+                )
+                self._c2_log("Next: select the listener and click START.", "info")
+                wiz.destroy()
+            except TypeError:
+                # Older C2Manager.create_listener may only accept a name
+                lid = self.c2_manager.create_listener(name_var.get().strip() or 'listener')
+                self._refresh_listeners()
+                self._c2_log(f"Listener created (name only): {lid}", "success")
+                self._c2_log("Configure type/host/port via the C2 manager API.", "warning")
+                wiz.destroy()
+            except Exception as exc:
+                messagebox.showerror('Listener Error', str(exc))
+
+        tk.Button(btn_row, text='  CREATE  ', font=('Segoe UI', 10, 'bold'),
+                  bg=self.colors.get('purple', '#8b5cf6'), fg='#fff',
+                  padx=22, pady=6, relief='flat', command=_create).pack(side='left', padx=(0, 8))
+        tk.Button(btn_row, text='  Cancel  ', font=('Segoe UI', 10),
+                  bg=self.colors.get('card', '#1a1a24'),
+                  fg=self.colors.get('text', '#e2e8f0'),
+                  padx=18, pady=6, relief='flat', command=wiz.destroy).pack(side='left')
 
     def _start_listener(self):
         """Start selected listener"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         selection = self.listener_tree.selection()
         if not selection:
             return
@@ -2569,6 +2975,8 @@ class PurpleSuiteGUI:
 
     def _stop_listener(self):
         """Stop selected listener"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         selection = self.listener_tree.selection()
         if not selection:
             return
@@ -2592,10 +3000,14 @@ class PurpleSuiteGUI:
 
     def _interact_agent(self, event=None):
         """Interact with selected agent"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         self._interact_selected_agent()
 
     def _interact_selected_agent(self):
         """Interact with the selected agent"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         selection = self.agent_tree.selection()
         if not selection:
             return
@@ -2607,6 +3019,8 @@ class PurpleSuiteGUI:
 
     def _kill_agent(self):
         """Kill selected agent"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         selection = self.agent_tree.selection()
         if not selection:
             return
@@ -2630,6 +3044,8 @@ class PurpleSuiteGUI:
 
     def _run_post_module(self, event=None):
         """Run a post-exploitation module"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         selection = self.post_tree.selection()
         if not selection:
             return
@@ -2643,6 +3059,8 @@ class PurpleSuiteGUI:
 
     def _execute_agent_cmd(self, event=None):
         """Execute command on agent"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         cmd = self.c2_cmd_var.get()
         if not cmd:
             return
@@ -2656,6 +3074,8 @@ class PurpleSuiteGUI:
 
     def _c2_log(self, message: str, level: str = "info"):
         """Log to C2 console"""
+        # PUBLIC EDITION: offensive panel locked, see _build_locked_panel.
+        return None
         timestamp = datetime.now().strftime('%H:%M:%S')
         prefix = {'info': '[*]', 'success': '[+]', 'warning': '[!]', 'error': '[-]'}.get(level, '[*]')
         self.c2_console.insert('end', f"{timestamp} {prefix} {message}\n", level)
@@ -4818,22 +5238,30 @@ class PurpleSuiteGUI:
         return 'break'
 
     def _open_manual(self):
-        """Open the HTML documentation"""
-        # Try HTML first, then fallback to MD
-        html_manual = os.path.join(os.path.dirname(__file__), 'PURPLE_SUITE_MANUAL.html')
-        quick_start = os.path.join(os.path.dirname(__file__), 'QUICK_START.html')
+        """Open the HTML documentation. Looks in docs/ first, then top-level.
 
-        if os.path.exists(html_manual):
-            webbrowser.open('file://' + os.path.abspath(html_manual))
-            if hasattr(self, 'console'):
-                self.console.insert('end', '\n[*] Opening documentation in browser...\n', 'info')
-                self.console.see('end')
-        elif os.path.exists(quick_start):
-            webbrowser.open('file://' + os.path.abspath(quick_start))
-        else:
-            messagebox.showwarning('Documentation Not Found',
-                'Documentation files not found.\n\n'
-                'Type "help" in the console for quick reference.')
+        Fixed May 7 2026 — was hardcoded to top-level path; the manual lives
+        in docs/ so the button always 404'd and showed 'not found'.
+        """
+        base = os.path.dirname(os.path.abspath(__file__))
+        candidates = [
+            os.path.join(base, 'docs', 'PURPLE_SUITE_MANUAL.html'),
+            os.path.join(base, 'PURPLE_SUITE_MANUAL.html'),
+            os.path.join(base, 'docs', 'QUICK_START.html'),
+            os.path.join(base, 'QUICK_START.html'),
+            os.path.join(base, 'docs', 'index.html'),
+        ]
+        for path in candidates:
+            if os.path.exists(path):
+                webbrowser.open('file://' + os.path.abspath(path))
+                if hasattr(self, 'console'):
+                    self.console.insert('end', f'\n[*] Opening documentation: {os.path.basename(path)}\n', 'info')
+                    self.console.see('end')
+                return
+        messagebox.showwarning('Documentation Not Found',
+            'Documentation files not found.\n\n'
+            'Type "help" in the console for quick reference, '
+            'or visit https://github.com/thron-j/purple-suite-recon for docs.')
 
     def _set_stealth(self, mode: str):
         """Set stealth mode from button click"""
@@ -4881,6 +5309,194 @@ class PurpleSuiteGUI:
         vuln_count = len(self.scan_data.get('vulns', [])) if hasattr(self, 'scan_data') else 0
         self.session_status.insert('end', f"Vulns:    ", 'warning')
         self.session_status.insert('end', f"{vuln_count}\n")
+
+    # ----- Settings tab -------------------------------------------------
+    # Stores API keys for passive intel sources to ~/.purple_suite/settings.json.
+    # Persisted across launches; loaded on app startup via _load_settings_into_env().
+    SETTINGS_FILE = os.path.expanduser('~/.purple_suite/settings.json')
+    SETTINGS_KEY_FIELDS = (
+        ('SHODAN_API_KEY',          'Shodan'),
+        ('ALIENVAULT_OTX_API_KEY',  'AlienVault OTX'),
+        ('VIRUSTOTAL_API_KEY',      'VirusTotal'),
+        ('GITHUB_TOKEN',            'GitHub (code search)'),
+        ('SECURITYTRAILS_API_KEY',  'SecurityTrails'),
+        ('URLSCAN_API_KEY',         'URLScan'),
+        ('ABUSEIPDB_API_KEY',       'AbuseIPDB'),
+        ('GREYNOISE_API_KEY',       'GreyNoise'),
+        ('CENSYS_API_ID',           'Censys API ID'),
+        ('CENSYS_API_SECRET',       'Censys API Secret'),
+        ('BINARYEDGE_API_KEY',      'BinaryEdge'),
+        ('PULSEDIVE_API_KEY',       'Pulsedive'),
+    )
+
+    def _settings_load(self) -> dict:
+        """Read settings from disk. Returns {} if absent or unreadable."""
+        try:
+            path = self.SETTINGS_FILE
+            if os.path.exists(path):
+                with open(path, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            pass
+        return {}
+
+    def _settings_save(self, data: dict) -> bool:
+        """Persist settings dict to disk with restrictive perms."""
+        try:
+            path = self.SETTINGS_FILE
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=2)
+            # Best-effort 0600 on Unix; Windows ignores
+            try:
+                import stat
+                os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)
+            except Exception:
+                pass
+            os.replace(tmp, path)
+            return True
+        except Exception as exc:
+            if hasattr(self, 'console'):
+                self.console.insert('end', f'\n[!] Failed to save settings: {exc}\n', 'error')
+            return False
+
+    def _settings_apply_to_env(self, data: dict):
+        """Inject saved keys into os.environ so modules pick them up immediately."""
+        for canonical, _label in self.SETTINGS_KEY_FIELDS:
+            value = (data or {}).get(canonical)
+            if value:
+                os.environ[canonical] = str(value)
+
+    def _create_settings_tab(self):
+        """Settings tab — API keys for passive intel + persistence path."""
+        tab = ttk.Frame(self.notebook, style='Dark.TFrame')
+        self.notebook.add(tab, text='  SETTINGS  ')
+
+        # Load current values once for the form
+        existing = self._settings_load()
+        self._settings_apply_to_env(existing)
+
+        outer = ttk.Frame(tab, style='Panel.TFrame')
+        outer.pack(fill='both', expand=True, padx=20, pady=20)
+
+        # Header
+        header = tk.Label(outer, text='⚙  API KEYS & SETTINGS',
+                          font=('Segoe UI', 16, 'bold'),
+                          bg=self.colors['panel'], fg=self.colors.get('purple', '#8b5cf6'))
+        header.pack(anchor='w', pady=(0, 6))
+
+        sub = tk.Label(outer,
+                       text=f'Persists to {self.SETTINGS_FILE}\n'
+                            'Values are loaded into the process environment on save and on every app launch. '
+                            'Modules read keys via env vars; nothing is hardcoded.',
+                       justify='left', font=('Segoe UI', 9),
+                       bg=self.colors['panel'], fg=self.colors.get('dim', '#94a3b8'))
+        sub.pack(anchor='w', pady=(0, 18))
+
+        # Scrollable form
+        form_canvas = tk.Canvas(outer, bg=self.colors['panel'], highlightthickness=0)
+        form_scroll = ttk.Scrollbar(outer, orient='vertical', command=form_canvas.yview)
+        form_canvas.configure(yscrollcommand=form_scroll.set)
+        form_canvas.pack(side='left', fill='both', expand=True)
+        form_scroll.pack(side='right', fill='y')
+
+        form = ttk.Frame(form_canvas, style='Panel.TFrame')
+        form_canvas.create_window((0, 0), window=form, anchor='nw')
+        form.bind('<Configure>', lambda e: form_canvas.configure(scrollregion=form_canvas.bbox('all')))
+
+        # Build a row per key
+        self._settings_vars: dict = {}
+        for idx, (canonical, label) in enumerate(self.SETTINGS_KEY_FIELDS):
+            row = ttk.Frame(form, style='Panel.TFrame')
+            row.pack(fill='x', pady=4, padx=4)
+
+            tk.Label(row, text=f'{label}:', width=22, anchor='w',
+                     font=('Segoe UI', 10, 'bold'),
+                     bg=self.colors['panel'], fg=self.colors.get('text', '#e2e8f0')).pack(side='left')
+
+            var = tk.StringVar(value=existing.get(canonical, ''))
+            self._settings_vars[canonical] = var
+
+            entry = ttk.Entry(row, textvariable=var, width=58, font=('Consolas', 10), show='*')
+            entry.pack(side='left', padx=(6, 6), fill='x', expand=True)
+
+            # Reveal toggle (per-row eye)
+            def _toggle_show(e=entry, v=var):
+                e.configure(show='' if e.cget('show') == '*' else '*')
+            tk.Button(row, text='👁', font=('Segoe UI', 9),
+                      bg=self.colors.get('card', '#1a1a24'),
+                      fg=self.colors.get('text', '#e2e8f0'),
+                      relief='flat', width=3,
+                      command=_toggle_show).pack(side='left', padx=2)
+
+            tk.Label(row, text=canonical, font=('Consolas', 8),
+                     bg=self.colors['panel'],
+                     fg=self.colors.get('dim', '#64748b')).pack(side='left', padx=(6, 0))
+
+        # Action row
+        actions = ttk.Frame(outer, style='Panel.TFrame')
+        actions.pack(fill='x', pady=(20, 0), side='bottom')
+
+        def _on_save():
+            data = {k: (v.get() or '').strip() for k, v in self._settings_vars.items()}
+            data = {k: v for k, v in data.items() if v}
+            if self._settings_save(data):
+                self._settings_apply_to_env(data)
+                if hasattr(self, 'console'):
+                    self.console.insert('end',
+                        f'\n[+] Saved {len(data)} API key(s) to {self.SETTINGS_FILE}\n', 'success')
+                messagebox.showinfo('Settings Saved',
+                    f'{len(data)} API key(s) saved.\n\n'
+                    f'Location: {self.SETTINGS_FILE}\n\n'
+                    'Keys are now active in this session and will load on next launch.')
+
+        def _on_reset():
+            if messagebox.askyesno('Clear All Keys',
+                    'Clear all API keys from disk and memory?\n\n'
+                    'This removes the settings.json file. Modules will fall back to env vars / api_keys_backup.txt.'):
+                try:
+                    if os.path.exists(self.SETTINGS_FILE):
+                        os.remove(self.SETTINGS_FILE)
+                except Exception:
+                    pass
+                for canonical, _label in self.SETTINGS_KEY_FIELDS:
+                    var = self._settings_vars.get(canonical)
+                    if var is not None:
+                        var.set('')
+                    os.environ.pop(canonical, None)
+                if hasattr(self, 'console'):
+                    self.console.insert('end', '\n[+] Settings cleared.\n', 'success')
+
+        def _on_test():
+            """Sanity-check that env vars are set + show which sources are configured."""
+            configured = []
+            missing = []
+            for canonical, label in self.SETTINGS_KEY_FIELDS:
+                if os.environ.get(canonical):
+                    configured.append(label)
+                else:
+                    missing.append(label)
+            msg = f'Configured: {len(configured)}/{len(self.SETTINGS_KEY_FIELDS)}\n\n'
+            if configured:
+                msg += '✓ ' + '\n✓ '.join(configured) + '\n\n'
+            if missing:
+                msg += '✗ ' + '\n✗ '.join(missing)
+            messagebox.showinfo('API Key Status', msg)
+
+        tk.Button(actions, text='💾  SAVE', font=('Segoe UI', 10, 'bold'),
+                  bg=self.colors.get('purple', '#8b5cf6'), fg='#fff', padx=22, pady=6,
+                  command=_on_save, relief='flat').pack(side='left', padx=(0, 8))
+
+        tk.Button(actions, text='🧪  TEST CONFIG', font=('Segoe UI', 10),
+                  bg=self.colors.get('blue', '#3b82f6'), fg='#fff', padx=18, pady=6,
+                  command=_on_test, relief='flat').pack(side='left', padx=(0, 8))
+
+        tk.Button(actions, text='🗑  CLEAR', font=('Segoe UI', 10),
+                  bg=self.colors.get('danger', '#ef4444'), fg='#fff', padx=18, pady=6,
+                  command=_on_reset, relief='flat').pack(side='left')
 
     def _create_help_tab(self):
         tab = ttk.Frame(self.notebook, style='Dark.TFrame')

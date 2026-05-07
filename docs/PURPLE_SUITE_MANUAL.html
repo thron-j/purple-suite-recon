@@ -1,895 +1,622 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Purple Suite v4.0 - Complete Manual</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --bg: #0a0a12;
-            --panel: #12121a;
-            --card: #1a1a24;
-            --border: #2a2a3a;
-            --purple: #8b5cf6;
-            --purple-glow: rgba(139, 92, 246, 0.3);
-            --blue: #3b82f6;
-            --cyan: #06b6d4;
-            --green: #22c55e;
-            --yellow: #eab308;
-            --orange: #f97316;
-            --red: #ef4444;
-            --pink: #ec4899;
-            --text: #e2e8f0;
-            --dim: #64748b;
-        }
-
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
-        }
-
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--panel) 0%, #1a1025 100%);
-            border-bottom: 1px solid var(--purple);
-            padding: 40px 20px;
-            text-align: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            font-size: 48px;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--purple), var(--pink));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 40px var(--purple-glow);
-        }
-
-        .tagline {
-            color: var(--dim);
-            margin-top: 10px;
-            font-size: 18px;
-        }
-
-        /* Navigation */
-        .nav {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .nav a {
-            color: var(--text);
-            text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            transition: all 0.3s;
-            font-weight: 500;
-        }
-
-        .nav a:hover {
-            background: var(--purple);
-            border-color: var(--purple);
-            transform: translateY(-2px);
-        }
-
-        /* Main Content */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        /* Section Cards */
-        .section {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .section-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-
-        .section-title {
-            font-size: 24px;
-            font-weight: 700;
-        }
-
-        /* Quick Start Box */
-        .quickstart {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
-            border: 2px solid var(--purple);
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .quickstart h2 {
-            color: var(--purple);
-            font-size: 28px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .steps {
-            display: grid;
-            gap: 15px;
-        }
-
-        .step {
-            display: flex;
-            align-items: flex-start;
-            gap: 15px;
-            padding: 20px;
-            background: var(--card);
-            border-radius: 12px;
-            border-left: 4px solid var(--purple);
-        }
-
-        .step-number {
-            width: 36px;
-            height: 36px;
-            background: var(--purple);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 18px;
-            flex-shrink: 0;
-        }
-
-        .step-content h4 {
-            color: var(--text);
-            margin-bottom: 5px;
-        }
-
-        .step-content p {
-            color: var(--dim);
-            font-size: 14px;
-        }
-
-        /* Command Boxes */
-        .cmd-box {
-            background: #0d0d14;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-            margin: 15px 0;
-        }
-
-        .cmd-header {
-            background: var(--card);
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .cmd-title {
-            font-size: 12px;
-            color: var(--dim);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .copy-btn {
-            background: var(--purple);
-            border: none;
-            color: white;
-            padding: 5px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.2s;
-        }
-
-        .copy-btn:hover {
-            background: var(--pink);
-            transform: scale(1.05);
-        }
-
-        .cmd-body {
-            padding: 20px;
-            font-family: 'Consolas', 'Monaco', monospace;
-            font-size: 14px;
-            overflow-x: auto;
-        }
-
-        .cmd-body .prompt {
-            color: var(--green);
-        }
-
-        .cmd-body .command {
-            color: var(--text);
-        }
-
-        .cmd-body .flag {
-            color: var(--pink);
-        }
-
-        .cmd-body .comment {
-            color: var(--dim);
-        }
-
-        .cmd-body .value {
-            color: var(--yellow);
-        }
-
-        /* Command Reference Table */
-        .cmd-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-
-        .cmd-table th {
-            background: var(--card);
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-            border-bottom: 2px solid var(--purple);
-        }
-
-        .cmd-table td {
-            padding: 15px;
-            border-bottom: 1px solid var(--border);
-            vertical-align: top;
-        }
-
-        .cmd-table tr:hover {
-            background: rgba(139, 92, 246, 0.05);
-        }
-
-        .cmd-name {
-            font-family: 'Consolas', monospace;
-            color: var(--green);
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .cmd-flags {
-            font-family: 'Consolas', monospace;
-            color: var(--pink);
-            font-size: 13px;
-        }
-
-        /* Flag Cards */
-        .flag-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .flag-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 15px;
-            transition: all 0.3s;
-        }
-
-        .flag-card:hover {
-            border-color: var(--purple);
-            transform: translateY(-2px);
-        }
-
-        .flag-name {
-            font-family: 'Consolas', monospace;
-            color: var(--pink);
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .flag-desc {
-            color: var(--dim);
-            font-size: 14px;
-        }
-
-        /* Stealth Mode Cards */
-        .stealth-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .stealth-card {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-        }
-
-        .stealth-card.ghost { border-color: var(--purple); }
-        .stealth-card.sneaky { border-color: var(--blue); }
-        .stealth-card.normal { border-color: var(--dim); }
-        .stealth-card.aggressive { border-color: var(--orange); }
-        .stealth-card.insane { border-color: var(--red); }
-
-        .stealth-name {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .stealth-card.ghost .stealth-name { color: var(--purple); }
-        .stealth-card.sneaky .stealth-name { color: var(--blue); }
-        .stealth-card.normal .stealth-name { color: var(--dim); }
-        .stealth-card.aggressive .stealth-name { color: var(--orange); }
-        .stealth-card.insane .stealth-name { color: var(--red); }
-
-        .stealth-stats {
-            font-size: 12px;
-            color: var(--dim);
-        }
-
-        .stealth-stats div {
-            margin: 5px 0;
-        }
-
-        /* Workflow Cards */
-        .workflow {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 25px;
-            margin: 20px 0;
-            border-left: 4px solid var(--purple);
-        }
-
-        .workflow-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--purple);
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .workflow-desc {
-            color: var(--dim);
-            margin-bottom: 15px;
-        }
-
-        /* Tips */
-        .tip {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid var(--green);
-            border-radius: 10px;
-            padding: 15px 20px;
-            margin: 15px 0;
-            display: flex;
-            gap: 15px;
-            align-items: flex-start;
-        }
-
-        .tip-icon {
-            font-size: 24px;
-        }
-
-        .tip-content strong {
-            color: var(--green);
-        }
-
-        /* Warning */
-        .warning {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid var(--red);
-            border-radius: 10px;
-            padding: 15px 20px;
-            margin: 15px 0;
-            display: flex;
-            gap: 15px;
-            align-items: flex-start;
-        }
-
-        .warning-icon {
-            font-size: 24px;
-        }
-
-        .warning-content strong {
-            color: var(--red);
-        }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--dim);
-            border-top: 1px solid var(--border);
-            margin-top: 40px;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .logo { font-size: 32px; }
-            .nav { flex-direction: column; }
-            .nav a { text-align: center; }
-            .section { padding: 20px; }
-            .flag-grid { grid-template-columns: 1fr; }
-        }
-
-        /* Animations */
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Purple Suite — Operator Manual</title>
+<style>
+  :root{
+    --bg:#0a0a12; --panel:#12121a; --card:#1a1a24; --border:#2a2a3a;
+    --purple:#8b5cf6; --blue:#3b82f6; --cyan:#06b6d4; --green:#22c55e;
+    --yellow:#eab308; --orange:#f97316; --red:#ef4444; --pink:#ec4899;
+    --text:#e2e8f0; --dim:#94a3b8; --muted:#64748b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:0}
+  .layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+  nav{background:var(--panel);border-right:1px solid var(--border);padding:24px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  nav h1{font-size:18px;color:var(--purple);margin-bottom:6px;letter-spacing:1px}
+  nav .ver{color:var(--muted);font-size:11px;margin-bottom:24px;display:block}
+  nav h2{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin:18px 0 8px}
+  nav a{display:block;color:var(--text);text-decoration:none;padding:6px 8px;border-radius:6px;font-size:13px;margin-bottom:2px}
+  nav a:hover{background:var(--card);color:var(--purple)}
+  main{padding:40px 60px;max-width:1100px}
+  h1.page{font-size:32px;color:var(--purple);margin-bottom:8px}
+  h1.page+p.sub{color:var(--dim);margin-bottom:32px;font-size:15px}
+  h2{font-size:22px;color:var(--cyan);margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  h3{font-size:17px;color:var(--blue);margin:22px 0 8px}
+  h4{font-size:14px;color:var(--purple);margin:16px 0 6px;text-transform:uppercase;letter-spacing:1px}
+  p{margin:8px 0}
+  ul,ol{margin:10px 0 10px 24px}
+  li{margin:4px 0}
+  code{background:var(--card);color:var(--cyan);padding:2px 6px;border-radius:3px;font-family:'Consolas',monospace;font-size:13px}
+  pre{background:#0d1117;border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0;overflow-x:auto;font-family:'Consolas',monospace;font-size:13px;color:var(--text)}
+  pre code{background:transparent;padding:0;color:inherit}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-right:6px}
+  .badge.private{background:#5b21b6;color:#fff}
+  .badge.public{background:#1e40af;color:#fff}
+  .badge.danger{background:#991b1b;color:#fff}
+  .badge.beta{background:#854d0e;color:#fff}
+  .card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--purple);padding:16px 20px;margin:14px 0;border-radius:4px}
+  .card.warn{border-left-color:var(--yellow)}
+  .card.danger{border-left-color:var(--red)}
+  .card.tip{border-left-color:var(--green)}
+  .card h4{margin-top:0}
+  table{border-collapse:collapse;margin:14px 0;width:100%}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}
+  th{background:var(--card);color:var(--purple);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  tr:hover td{background:rgba(139,92,246,.04)}
+  .kbd{background:var(--card);border:1px solid var(--border);padding:2px 6px;border-radius:3px;font-family:'Consolas',monospace;font-size:11px;color:var(--text)}
+  hr.thin{border:0;border-top:1px solid var(--border);margin:24px 0}
+  .footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+  .footer a{color:var(--blue);text-decoration:none}
+  .footer a:hover{text-decoration:underline}
+</style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">PURPLE SUITE</div>
-        <div class="tagline">All-In-One Security Testing Platform v4.0</div>
-        <nav class="nav">
-            <a href="#quickstart">Quick Start</a>
-            <a href="#commands">Commands</a>
-            <a href="#flags">Flags</a>
-            <a href="#stealth">Stealth Modes</a>
-            <a href="#workflows">Workflows</a>
-            <a href="#examples">Examples</a>
-        </nav>
-    </div>
+<div class="layout">
+<nav>
+  <h1>PURPLE SUITE</h1>
+  <span class="ver">Operator Manual · v5.0</span>
 
-    <div class="container">
-        <!-- Quick Start -->
-        <div class="quickstart" id="quickstart">
-            <h2>&#9889; 30-Second Quick Start</h2>
-            <div class="steps">
-                <div class="step">
-                    <div class="step-number">1</div>
-                    <div class="step-content">
-                        <h4>Set Your Target</h4>
-                        <p>Enter an IP address or domain in the TARGET field at the top</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <div class="step-number">2</div>
-                    <div class="step-content">
-                        <h4>Choose Stealth Level</h4>
-                        <p>Click GHOST for maximum stealth, or NORMAL for faster scans</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <div class="step-number">3</div>
-                    <div class="step-content">
-                        <h4>Run Attack</h4>
-                        <p>Type <code style="color: var(--green);">attack -g</code> in the console and press Enter</p>
-                    </div>
-                </div>
-            </div>
+  <h2>Getting Started</h2>
+  <a href="#overview">Overview</a>
+  <a href="#install">Install &amp; First Run</a>
+  <a href="#hardware">Hardware Requirements</a>
+  <a href="#editions">Public vs Private Edition</a>
 
-            <div class="cmd-box" style="margin-top: 25px;">
-                <div class="cmd-header">
-                    <span class="cmd-title">One-Line Full Attack</span>
-                    <button class="copy-btn" onclick="copyCmd('attack 192.168.1.1 -g')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">attack</span> <span class="value">192.168.1.1</span> <span class="flag">-g</span> <span class="comment"># Full stealth attack chain</span>
-                </div>
-            </div>
-        </div>
+  <h2>The GUI</h2>
+  <a href="#header">Header &amp; Controls</a>
+  <a href="#tab-mission">Mission Control</a>
+  <a href="#tab-attack-console">Attack Console</a>
+  <a href="#tab-recon">Recon Intel</a>
+  <a href="#tab-web">Web Security</a>
+  <a href="#tab-infra">Infrastructure</a>
+  <a href="#tab-exploit">Exploit Console</a>
+  <a href="#tab-c2">Agents / C2</a>
+  <a href="#tab-settings">Settings</a>
+  <a href="#tab-help">Help &amp; Docs</a>
 
-        <!-- Main Commands -->
-        <div class="section" id="commands">
-            <div class="section-header">
-                <div class="section-icon" style="background: var(--purple);">&#128187;</div>
-                <h2 class="section-title">Essential Commands</h2>
-            </div>
+  <h2>Stealth &amp; OPSEC</h2>
+  <a href="#stealth">Stealth Modes</a>
+  <a href="#proxy">Proxy &amp; Tor</a>
+  <a href="#evasion">Evasion Tactics</a>
 
-            <table class="cmd-table">
-                <thead>
-                    <tr>
-                        <th>Command</th>
-                        <th>What It Does</th>
-                        <th>Example</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><span class="cmd-name">attack</span><br><span class="cmd-flags">-g -A -v</span></td>
-                        <td><strong>Full automated attack</strong><br>Runs: Recon &#8594; Scan &#8594; Exploit &#8594; Post-Exploit</td>
-                        <td><code>attack 192.168.1.1 -g</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">pwn</span><br><span class="cmd-flags">-v</span></td>
-                        <td><strong>Quick attack</strong><br>Fast scan + auto-exploit vulnerable services</td>
-                        <td><code>pwn 10.0.0.50</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">scan</span><br><span class="cmd-flags">-p -sV -sS -A -T</span></td>
-                        <td><strong>Port scanner</strong><br>Find open ports and running services</td>
-                        <td><code>scan 192.168.1.1 -sV</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">recon</span><br><span class="cmd-flags">-p -d -w</span></td>
-                        <td><strong>Reconnaissance</strong><br>Gather info without touching target</td>
-                        <td><code>recon example.com -p</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">vulns</span><br><span class="cmd-flags">-c -e</span></td>
-                        <td><strong>Show vulnerabilities</strong><br>List found security issues</td>
-                        <td><code>vulns -c</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">exploit</span><br><span class="cmd-flags">-j</span></td>
-                        <td><strong>Run exploit</strong><br>Execute attack on selected vulnerability</td>
-                        <td><code>exploit</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">sessions</span><br><span class="cmd-flags">-i -k</span></td>
-                        <td><strong>Manage sessions</strong><br>View/interact with active connections</td>
-                        <td><code>sessions -i 1</code></td>
-                    </tr>
-                    <tr>
-                        <td><span class="cmd-name">extract</span><br><span class="cmd-flags">-a</span></td>
-                        <td><strong>Harvest credentials</strong><br>Grab passwords, hashes, keys</td>
-                        <td><code>extract -a</code></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+  <h2>Modules</h2>
+  <a href="#mod-recon">Recon</a>
+  <a href="#mod-web">Web Auditing</a>
+  <a href="#mod-cve">CVE / CVSS Intel</a>
+  <a href="#mod-threat">Threat Intel (Passive)</a>
+  <a href="#mod-exploits">Exploits</a>
+  <a href="#mod-postex">Post-Exploitation</a>
+  <a href="#mod-lateral">Lateral Movement</a>
+  <a href="#mod-persistence">Persistence</a>
+  <a href="#mod-c2">C2 Framework</a>
 
-        <!-- Flags Reference -->
-        <div class="section" id="flags">
-            <div class="section-header">
-                <div class="section-icon" style="background: var(--pink);">&#127991;</div>
-                <h2 class="section-title">Flags Reference</h2>
-            </div>
+  <h2>Console Commands</h2>
+  <a href="#cmd-flow">Flow Commands</a>
+  <a href="#cmd-manual">Manual Commands</a>
+  <a href="#cmd-aliases">Shortcuts &amp; Aliases</a>
 
-            <p style="color: var(--dim); margin-bottom: 20px;">
-                Flags modify how commands work. Add them after the command like: <code style="color: var(--green);">scan 192.168.1.1 <span style="color: var(--pink);">-sV -A</span></code>
-            </p>
+  <h2>Reporting &amp; Loot</h2>
+  <a href="#loot">Loot Capture</a>
+  <a href="#export">Export Formats</a>
+  <a href="#reports">Generated Reports</a>
 
-            <h3 style="color: var(--cyan); margin: 20px 0 15px;">&#128274; Stealth Flags</h3>
-            <div class="flag-grid">
-                <div class="flag-card">
-                    <div class="flag-name">-g, --ghost</div>
-                    <div class="flag-desc">Maximum stealth mode. Slowest but nearly undetectable.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-q, --quiet</div>
-                    <div class="flag-desc">Balanced stealth. Good for most situations.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-T0 to -T5</div>
-                    <div class="flag-desc">Timing template. 0=paranoid (slow), 5=insane (fast)</div>
-                </div>
-            </div>
+  <h2>Operations</h2>
+  <a href="#api-keys">API Keys</a>
+  <a href="#troubleshoot">Troubleshooting</a>
+  <a href="#exit-codes">Exit Codes</a>
+  <a href="#legal">Authorized Use Only</a>
+</nav>
 
-            <h3 style="color: var(--blue); margin: 20px 0 15px;">&#128269; Scan Flags</h3>
-            <div class="flag-grid">
-                <div class="flag-card">
-                    <div class="flag-name">-sV</div>
-                    <div class="flag-desc">Detect service versions (Apache 2.4, SSH 7.9, etc.)</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-sS</div>
-                    <div class="flag-desc">SYN stealth scan. Harder to detect.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-A</div>
-                    <div class="flag-desc">Aggressive mode. OS detection + version + scripts.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-p &lt;ports&gt;</div>
-                    <div class="flag-desc">Specify ports. Examples: -p 80,443 or -p 1-1000</div>
-                </div>
-            </div>
+<main>
 
-            <h3 style="color: var(--green); margin: 20px 0 15px;">&#128221; Output Flags</h3>
-            <div class="flag-grid">
-                <div class="flag-card">
-                    <div class="flag-name">-v, --verbose</div>
-                    <div class="flag-desc">Show detailed output. See everything happening.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-o &lt;file&gt;</div>
-                    <div class="flag-desc">Save output to file.</div>
-                </div>
-            </div>
+<h1 class="page">Purple Suite — Operator Manual</h1>
+<p class="sub">A complete reference for everything in the GUI: every tab, every command, every module, every error code.</p>
 
-            <h3 style="color: var(--orange); margin: 20px 0 15px;">&#128293; Filter Flags</h3>
-            <div class="flag-grid">
-                <div class="flag-card">
-                    <div class="flag-name">-c, --critical</div>
-                    <div class="flag-desc">Show only critical severity items.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-e, --exploitable</div>
-                    <div class="flag-desc">Show only items we can exploit.</div>
-                </div>
-                <div class="flag-card">
-                    <div class="flag-name">-a, --all</div>
-                    <div class="flag-desc">Show everything, no filtering.</div>
-                </div>
-            </div>
-        </div>
+<h2 id="overview">Overview</h2>
+<p>Purple Suite is a unified red-team and reconnaissance platform. It blends an attack-surface mapping engine, a passive-intel correlator, an exploit framework, a C2 manager, and a kill-chain reporter into a single GUI plus orchestrator. Out of the box it can map a target's exposure, enumerate services, correlate CVEs, match exploits, simulate attack chains, and generate audit-grade reports — all without writing code.</p>
 
-        <!-- Stealth Modes -->
-        <div class="section" id="stealth">
-            <div class="section-header">
-                <div class="section-icon" style="background: var(--blue);">&#128123;</div>
-                <h2 class="section-title">Stealth Modes Explained</h2>
-            </div>
+<div class="card">
+  <h4>Two editions</h4>
+  <p>The public edition (<code>purple-suite-recon</code>) ships with full reconnaissance, web auditing, OSINT, attack-surface, threat intel, and reporting. The private edition (<code>purple-suite</code>) adds 18 weaponized exploits, post-exploitation modules, lateral movement, persistence, and the C2 framework. Both editions share the same GUI shell — the offensive panels are visible-but-locked in the public edition.</p>
+</div>
 
-            <p style="color: var(--dim); margin-bottom: 20px;">
-                Choose how "loud" your scans are. Higher stealth = slower but safer. Lower stealth = faster but may trigger alarms.
-            </p>
+<h2 id="install">Install &amp; First Run</h2>
 
-            <div class="stealth-grid">
-                <div class="stealth-card ghost">
-                    <div class="stealth-name">&#128123; GHOST</div>
-                    <div class="stealth-stats">
-                        <div>&#8226; 1 thread</div>
-                        <div>&#8226; 15-30s delays</div>
-                        <div>&#8226; Nearly invisible</div>
-                    </div>
-                </div>
-                <div class="stealth-card sneaky">
-                    <div class="stealth-name">&#129425; SNEAKY</div>
-                    <div class="stealth-stats">
-                        <div>&#8226; 2 threads</div>
-                        <div>&#8226; 5-15s delays</div>
-                        <div>&#8226; Evades most IDS</div>
-                    </div>
-                </div>
-                <div class="stealth-card normal">
-                    <div class="stealth-name">&#128100; NORMAL</div>
-                    <div class="stealth-stats">
-                        <div>&#8226; 30 threads</div>
-                        <div>&#8226; Minimal delays</div>
-                        <div>&#8226; Standard pentest</div>
-                    </div>
-                </div>
-                <div class="stealth-card aggressive">
-                    <div class="stealth-name">&#128293; AGGRESSIVE</div>
-                    <div class="stealth-stats">
-                        <div>&#8226; 100 threads</div>
-                        <div>&#8226; No delays</div>
-                        <div>&#8226; Will trigger IDS</div>
-                    </div>
-                </div>
-                <div class="stealth-card insane">
-                    <div class="stealth-name">&#128165; INSANE</div>
-                    <div class="stealth-stats">
-                        <div>&#8226; 200 threads</div>
-                        <div>&#8226; Maximum speed</div>
-                        <div>&#8226; Triggers everything</div>
-                    </div>
-                </div>
-            </div>
+<h3>Prerequisites</h3>
+<ul>
+  <li><strong>Python 3.10+</strong> (3.11 recommended)</li>
+  <li><strong>OS:</strong> Windows 10/11, Linux (Debian/Ubuntu/Kali/Arch), macOS 12+</li>
+  <li>tkinter (usually bundled with Python; on Debian/Ubuntu install <code>python3-tk</code>)</li>
+</ul>
 
-            <div class="tip">
-                <div class="tip-icon">&#128161;</div>
-                <div class="tip-content">
-                    <strong>Pro Tip:</strong> Start with GHOST mode for initial recon, then switch to NORMAL once you know the target's defenses.
-                </div>
-            </div>
-        </div>
+<h3>Install</h3>
+<pre><code>git clone https://github.com/thron-j/purple-suite-recon.git
+cd purple-suite-recon
+pip install -r requirements.txt
+python main.py            # CLI orchestrator
+python purple_suite_gui.py  # GUI</code></pre>
 
-        <!-- Workflows -->
-        <div class="section" id="workflows">
-            <div class="section-header">
-                <div class="section-icon" style="background: var(--green);">&#128640;</div>
-                <h2 class="section-title">Ready-to-Use Workflows</h2>
-            </div>
+<h3>First-Run Checklist</h3>
+<ol>
+  <li>Open <strong>Settings</strong> tab. Add API keys for the passive-intel sources you have (Shodan, OTX, VirusTotal, etc.). Click <strong>SAVE</strong>.</li>
+  <li>Click <strong>TEST CONFIG</strong> to confirm keys are loaded into the environment.</li>
+  <li>Open <strong>Mission Control</strong>, enter a target you own or have written authorization to test.</li>
+  <li>Pick a <strong>Stealth Mode</strong> (Ghost / Quiet / Normal / Loud).</li>
+  <li>Click <strong>RUN</strong>.</li>
+</ol>
 
-            <div class="workflow">
-                <div class="workflow-title">&#128274; Stealth Penetration Test</div>
-                <div class="workflow-desc">Maximum stealth for sensitive targets. Takes longer but won't trigger alarms.</div>
-                <div class="cmd-box">
-                    <div class="cmd-header">
-                        <span class="cmd-title">Copy & Paste This</span>
-                        <button class="copy-btn" onclick="copyCmd('attack 192.168.1.1 -g -v')">Copy</button>
-                    </div>
-                    <div class="cmd-body">
-                        <span class="prompt">$</span> <span class="command">attack</span> <span class="value">192.168.1.1</span> <span class="flag">-g -v</span>
-                    </div>
-                </div>
-            </div>
+<div class="card warn">
+  <h4>Authorized targets only</h4>
+  <p>Active scanning, exploitation, and credential probing against systems you don't own (or don't have written permission to test) is illegal in most jurisdictions. The author accepts no responsibility for misuse.</p>
+</div>
 
-            <div class="workflow">
-                <div class="workflow-title">&#9889; Quick Security Assessment</div>
-                <div class="workflow-desc">Fast scan to find obvious vulnerabilities. Good for initial assessment.</div>
-                <div class="cmd-box">
-                    <div class="cmd-header">
-                        <span class="cmd-title">Copy & Paste This</span>
-                        <button class="copy-btn" onclick="copyCmd('pwn 192.168.1.1')">Copy</button>
-                    </div>
-                    <div class="cmd-body">
-                        <span class="prompt">$</span> <span class="command">pwn</span> <span class="value">192.168.1.1</span>
-                    </div>
-                </div>
-            </div>
+<h2 id="hardware">Hardware Requirements</h2>
+<table>
+  <tr><th>Workload</th><th>Minimum</th><th>Recommended</th></tr>
+  <tr><td>GUI + recon</td><td>4 GB RAM, dual-core</td><td>8 GB RAM, quad-core, SSD</td></tr>
+  <tr><td>Full kill-chain (private)</td><td>8 GB RAM, quad-core</td><td>16 GB RAM, 8 cores, fast disk</td></tr>
+  <tr><td>Concurrent agents (private)</td><td>16 GB RAM</td><td>32 GB RAM</td></tr>
+  <tr><td>Disk</td><td>2 GB free for loot</td><td>50 GB+ for sustained engagements</td></tr>
+</table>
 
-            <div class="workflow">
-                <div class="workflow-title">&#127760; Network Discovery</div>
-                <div class="workflow-desc">Scan an entire network range to find all hosts and services.</div>
-                <div class="cmd-box">
-                    <div class="cmd-header">
-                        <span class="cmd-title">Copy & Paste This</span>
-                        <button class="copy-btn" onclick="copyCmd('scan 192.168.1.0/24 -sV -A')">Copy</button>
-                    </div>
-                    <div class="cmd-body">
-                        <span class="prompt">$</span> <span class="command">scan</span> <span class="value">192.168.1.0/24</span> <span class="flag">-sV -A</span>
-                    </div>
-                </div>
-            </div>
+<h2 id="editions">Public vs Private Edition</h2>
+<table>
+  <tr><th>Feature</th><th>Public</th><th>Private</th></tr>
+  <tr><td>GUI</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Recon (subdomain, DNS, OSINT, attack-surface)</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Web auditing (CORS, SSL, headers, WAF, JS analyzer, takeover)</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Threat intel (Shodan, OTX, VT, Censys, BinaryEdge, Pulsedive...)</td><td>✓</td><td>✓</td></tr>
+  <tr><td>CVE / CVSS correlation</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Reporting (HTML/PDF/JSON/CSV/TSV/Markdown)</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Settings + API key persistence</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Stealth modes &amp; proxy/Tor</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Exploit Console (18 weaponized modules)</td><td>—</td><td>✓</td></tr>
+  <tr><td>Post-exploitation (hashdump, dcsync, kerberoasting, BloodHound)</td><td>—</td><td>✓</td></tr>
+  <tr><td>Lateral movement (SMB, NTLM relay, GPO abuse, WMI, PsExec/PtH)</td><td>—</td><td>✓</td></tr>
+  <tr><td>Persistence (webshell, cron, registry, schtask, service, ssh_key)</td><td>—</td><td>✓</td></tr>
+  <tr><td>C2 framework (HTTP/S, DNS, TCP listeners + agents)</td><td>—</td><td>✓</td></tr>
+  <tr><td>Loot capture (passwords, hashes, tickets, attack paths)</td><td>structure only</td><td>full pipeline</td></tr>
+</table>
 
-            <div class="workflow">
-                <div class="workflow-title">&#128269; Passive Reconnaissance</div>
-                <div class="workflow-desc">Gather information without directly contacting the target.</div>
-                <div class="cmd-box">
-                    <div class="cmd-header">
-                        <span class="cmd-title">Copy & Paste This</span>
-                        <button class="copy-btn" onclick="copyCmd('recon example.com -p -d -w')">Copy</button>
-                    </div>
-                    <div class="cmd-body">
-                        <span class="prompt">$</span> <span class="command">recon</span> <span class="value">example.com</span> <span class="flag">-p -d -w</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+<p>Need the private edition? Open an issue at <a href="https://github.com/thron-j/purple-suite-recon">github.com/thron-j/purple-suite-recon</a> describing your engagement and authorization, or DM <a href="https://github.com/thron-j">@thron-j</a>.</p>
 
-        <!-- Examples -->
-        <div class="section" id="examples">
-            <div class="section-header">
-                <div class="section-icon" style="background: var(--yellow);">&#128218;</div>
-                <h2 class="section-title">Real-World Examples</h2>
-            </div>
+<h2 id="header">Header &amp; Controls</h2>
 
-            <h3 style="color: var(--text); margin: 20px 0 15px;">Scanning Examples</h3>
+<h3>Top bar — what each button does</h3>
+<table>
+  <tr><th>Control</th><th>Action</th><th>Notes</th></tr>
+  <tr><td><strong>Target</strong> input</td><td>IP, domain, CIDR, or comma-separated list</td><td>Examples: <code>example.com</code>, <code>10.0.0.0/24</code>, <code>1.2.3.4</code></td></tr>
+  <tr><td><strong>Stealth</strong> selector</td><td>Sets engine throttle / fingerprint</td><td>See <a href="#stealth">Stealth Modes</a></td></tr>
+  <tr><td><strong>RUN</strong></td><td>Starts the configured scan flow</td><td>Disabled while a scan is running</td></tr>
+  <tr><td><strong>STOP</strong></td><td>Cancels the active flow gracefully</td><td>Loot up to that point is still exported</td></tr>
+  <tr><td><strong>MANUAL</strong> (top-right)</td><td>Opens this manual in your browser</td><td>Looks for <code>docs/PURPLE_SUITE_MANUAL.html</code> first</td></tr>
+</table>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Scan specific ports</span>
-                    <button class="copy-btn" onclick="copyCmd('scan 192.168.1.1 -p 22,80,443,3389')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">scan</span> <span class="value">192.168.1.1</span> <span class="flag">-p</span> <span class="value">22,80,443,3389</span>
-                </div>
-            </div>
+<h2 id="tab-mission">Mission Control Tab</h2>
+<p>The home dashboard. Shows session state at a glance: target, stealth mode, scan status, captured credentials, vulnerabilities, and active C2 sessions (private edition).</p>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Scan port range with version detection</span>
-                    <button class="copy-btn" onclick="copyCmd('scan 192.168.1.1 -p 1-1000 -sV')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">scan</span> <span class="value">192.168.1.1</span> <span class="flag">-p</span> <span class="value">1-1000</span> <span class="flag">-sV</span>
-                </div>
-            </div>
+<h3>Panels</h3>
+<ul>
+  <li><strong>Session Info</strong> — target, stealth, status (Running/Idle), session count, vuln count.</li>
+  <li><strong>Quick Actions</strong> — preset attack flows: <em>Recon Only</em>, <em>Web Audit</em>, <em>Full Kill Chain</em> (private only).</li>
+  <li><strong>Activity Feed</strong> — live log of phase transitions and key findings.</li>
+  <li><strong>Risk Summary</strong> — Critical / High / Medium / Low counts updated live.</li>
+</ul>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Stealth SYN scan</span>
-                    <button class="copy-btn" onclick="copyCmd('scan 192.168.1.1 -sS -T1')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">scan</span> <span class="value">192.168.1.1</span> <span class="flag">-sS -T1</span> <span class="comment"># Very quiet</span>
-                </div>
-            </div>
+<h2 id="tab-attack-console">Attack Console Tab</h2>
+<p>The primary command interface. A guided flow that walks you through Recon → Service ID → Vulnerability scan → CVE correlation → (private: Exploit → Post-ex → Lateral → Persistence) → Reporting.</p>
 
-            <h3 style="color: var(--text); margin: 20px 0 15px;">Attack Examples</h3>
+<h3>How the flow works</h3>
+<ol>
+  <li>Type <code>start</code> to enter flow mode.</li>
+  <li>The console prompts you through each phase. Type a number or letter to confirm/skip.</li>
+  <li>Type <code>manual</code> at any prompt to drop into manual command mode (run any single module).</li>
+  <li>Type <code>start</code> from manual to return to the flow at the same step.</li>
+  <li>Type <code>stop</code> to abort. Loot is exported up to the abort point.</li>
+</ol>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Full attack with ghost mode</span>
-                    <button class="copy-btn" onclick="copyCmd('attack 10.0.0.50 -g -A -v')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">attack</span> <span class="value">10.0.0.50</span> <span class="flag">-g -A -v</span> <span class="comment"># Stealth + Aggressive + Verbose</span>
-                </div>
-            </div>
+<h3>Console keyboard shortcuts</h3>
+<table>
+  <tr><td><span class="kbd">↑</span> / <span class="kbd">↓</span></td><td>Cycle command history</td></tr>
+  <tr><td><span class="kbd">Tab</span></td><td>Auto-complete commands and module names</td></tr>
+  <tr><td><span class="kbd">Ctrl+L</span></td><td>Clear console</td></tr>
+  <tr><td><span class="kbd">Ctrl+C</span></td><td>Abort current operation</td></tr>
+</table>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Attack entire subnet</span>
-                    <button class="copy-btn" onclick="copyCmd('attack 192.168.1.0/24 -A')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">attack</span> <span class="value">192.168.1.0/24</span> <span class="flag">-A</span>
-                </div>
-            </div>
+<h2 id="tab-recon">Recon Intel Tab</h2>
+<p>Attack-surface and OSINT consolidation. Runs passive and lightly-active recon, then displays results in browseable trees.</p>
 
-            <h3 style="color: var(--text); margin: 20px 0 15px;">Post-Exploitation Examples</h3>
+<h3>Sub-panels</h3>
+<ul>
+  <li><strong>Discovered Hosts</strong> — IP, hostname, OS fingerprint, risk score.</li>
+  <li><strong>Services</strong> — port, service, version, banner, state.</li>
+  <li><strong>Subdomains</strong> — passive (CT logs, threat intel) + active (DNS brute).</li>
+  <li><strong>OSINT Hits</strong> — leaked credentials, GitHub code mentions, paste sites.</li>
+  <li><strong>DNS Records</strong> — A, AAAA, MX, NS, TXT, CNAME.</li>
+  <li><strong>WHOIS / Cert</strong> — registrar, registrant (where public), TLS cert chain.</li>
+</ul>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Extract all credentials</span>
-                    <button class="copy-btn" onclick="copyCmd('extract -a')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">extract</span> <span class="flag">-a</span> <span class="comment"># Gets browser, wifi, ssh, everything</span>
-                </div>
-            </div>
+<h3>Recon depth presets</h3>
+<table>
+  <tr><th>Preset</th><th>Behavior</th></tr>
+  <tr><td>Surface</td><td>Passive only — no probes, no scans. Pure OSINT.</td></tr>
+  <tr><td>Standard</td><td>Passive + lightweight active probes (single SYN, no banner grabbing).</td></tr>
+  <tr><td>Deep</td><td>Full active scan + banner grab + service version detection.</td></tr>
+  <tr><td>Aggressive</td><td>Above + brute-force subdomain enum + DNS zone transfer attempts.</td></tr>
+</table>
 
-            <div class="cmd-box">
-                <div class="cmd-header">
-                    <span class="cmd-title">Establish persistence</span>
-                    <button class="copy-btn" onclick="copyCmd('persist -m registry')">Copy</button>
-                </div>
-                <div class="cmd-body">
-                    <span class="prompt">$</span> <span class="command">persist</span> <span class="flag">-m</span> <span class="value">registry</span>
-                </div>
-            </div>
-        </div>
+<h2 id="tab-web">Web Security Tab</h2>
+<p>HTTP-layer auditing. Runs in parallel against any targets that expose 80/443/8080/8443.</p>
 
-        <!-- Warning -->
-        <div class="warning">
-            <div class="warning-icon">&#9888;</div>
-            <div class="warning-content">
-                <strong>Legal Warning:</strong> Only use Purple Suite on systems you have explicit written permission to test. Unauthorized access to computer systems is illegal and punishable by law.
-            </div>
-        </div>
-    </div>
+<h3>Modules</h3>
+<table>
+  <tr><th>Module</th><th>What it checks</th></tr>
+  <tr><td>Header Auditor</td><td>HSTS, CSP, X-Frame, Referrer-Policy, X-Content-Type-Options, Permissions-Policy</td></tr>
+  <tr><td>CORS Scanner</td><td>Reflected origin, null origin, wildcard with credentials, subdomain whitelist bypass</td></tr>
+  <tr><td>SSL Analyzer</td><td>Cert chain, expiry, weak ciphers, TLS version, HSTS preload</td></tr>
+  <tr><td>WAF Detector</td><td>Cloudflare, Akamai, AWS WAF, F5, Incapsula, Sucuri, Wordfence (signature-based)</td></tr>
+  <tr><td>JS Analyzer</td><td>Static-extracted endpoints, leaked keys (Stripe, AWS, Google, etc.), source maps</td></tr>
+  <tr><td>Subdomain Takeover</td><td>Detects orphaned CNAMEs pointing to AWS S3, GitHub Pages, Heroku, Tumblr, etc.</td></tr>
+  <tr><td>API Discovery</td><td>Common API paths, OpenAPI/Swagger discovery, GraphQL introspection</td></tr>
+</table>
 
-    <div class="footer">
-        <p>Purple Suite v4.0 - Professional Security Testing Platform</p>
-        <p style="margin-top: 10px;">&#128274; AUTHORIZED USE ONLY</p>
-    </div>
+<h2 id="tab-infra">Infrastructure Tab</h2>
+<p>Network-level enumeration and topology mapping.</p>
 
-    <script>
-        function copyCmd(cmd) {
-            navigator.clipboard.writeText(cmd).then(() => {
-                // Find the button that was clicked and change its text
-                event.target.textContent = 'Copied!';
-                setTimeout(() => {
-                    event.target.textContent = 'Copy';
-                }, 1500);
-            });
-        }
+<ul>
+  <li><strong>Network Mapper</strong> — Visual subnet topology, gateway detection, VLAN inference.</li>
+  <li><strong>Cloud Mapper</strong> — Detects AWS/GCP/Azure footprint via IP ranges, ASN data, header signatures.</li>
+  <li><strong>OS Fingerprint</strong> — Active TCP/IP stack fingerprinting (TTL, window size, options).</li>
+  <li><strong>Email Security</strong> — SPF / DKIM / DMARC posture for spoofing risk.</li>
+  <li><strong>Deep Scanner</strong> — Full TCP+UDP sweep with retransmission tuning.</li>
+</ul>
 
-        // Smooth scrolling for nav links
-        document.querySelectorAll('.nav a').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-        });
-    </script>
+<h2 id="tab-exploit">Exploit Console Tab <span class="badge private">private only</span></h2>
+<p>Metasploit-style module browser and execution interface.</p>
+
+<h3>Workflow</h3>
+<ol>
+  <li>Search modules in the left pane (free-text or filter by platform).</li>
+  <li>Double-click a module to load it. Module info appears in the right pane.</li>
+  <li>Set RHOSTS (target) and RPORT (default 445).</li>
+  <li>Click <strong>CHECK</strong> to verify the target is vulnerable without exploiting.</li>
+  <li>Click <strong>EXPLOIT</strong> to launch.</li>
+  <li>Successful exploit creates a session — visible in the C2 / Agents tab.</li>
+</ol>
+
+<h3>Interactive console commands</h3>
+<table>
+  <tr><th>Command</th><th>Effect</th></tr>
+  <tr><td><code>use &lt;module&gt;</code></td><td>Load a module by ID</td></tr>
+  <tr><td><code>info</code></td><td>Show selected module's options &amp; references</td></tr>
+  <tr><td><code>set &lt;OPT&gt; &lt;value&gt;</code></td><td>Set an option (RHOSTS, RPORT, LHOST, LPORT...)</td></tr>
+  <tr><td><code>show options</code></td><td>List all options for the current module</td></tr>
+  <tr><td><code>check</code></td><td>Verify vulnerability without exploiting</td></tr>
+  <tr><td><code>exploit</code> / <code>run</code></td><td>Launch the exploit</td></tr>
+  <tr><td><code>sessions</code></td><td>List active sessions</td></tr>
+  <tr><td><code>session -i &lt;id&gt;</code></td><td>Interact with a session</td></tr>
+  <tr><td><code>back</code></td><td>Deselect current module</td></tr>
+  <tr><td><code>help</code></td><td>Show this list</td></tr>
+</table>
+
+<h2 id="tab-c2">Agents / C2 Tab <span class="badge private">private only</span></h2>
+<p>Empire-style multi-listener / multi-agent management.</p>
+
+<h3>Listener types</h3>
+<table>
+  <tr><th>Type</th><th>Use case</th></tr>
+  <tr><td>HTTP/S</td><td>Default; survives most egress filters; supports custom URIs and User-Agent</td></tr>
+  <tr><td>DNS</td><td>Slow but extremely covert; bypasses HTTP-only egress</td></tr>
+  <tr><td>TCP</td><td>Internal pivots only; raw socket</td></tr>
+</table>
+
+<h3>Agent operations</h3>
+<table>
+  <tr><th>Command</th><th>Effect</th></tr>
+  <tr><td><code>shell &lt;cmd&gt;</code></td><td>Execute on the agent host</td></tr>
+  <tr><td><code>upload &lt;local&gt; &lt;remote&gt;</code></td><td>Push a file to the agent</td></tr>
+  <tr><td><code>download &lt;remote&gt;</code></td><td>Pull a file to your loot directory</td></tr>
+  <tr><td><code>screenshot</code></td><td>Capture desktop and download</td></tr>
+  <tr><td><code>persist &lt;method&gt;</code></td><td>Install persistence (registry, schtask, cron, service, ssh_key, webshell)</td></tr>
+  <tr><td><code>module &lt;name&gt;</code></td><td>Run a post-exploitation module</td></tr>
+  <tr><td><code>kill</code></td><td>Terminate the agent</td></tr>
+</table>
+
+<h3>Post-exploitation modules</h3>
+<p>Run via the Post-Ex panel or <code>module &lt;name&gt;</code> in the agent console:</p>
+<ul>
+  <li><strong>hashdump</strong> — SAM hashes (Windows) via DRSUAPI/registry</li>
+  <li><strong>dcsync</strong> — Replicate AD password hashes (requires DA or replication rights)</li>
+  <li><strong>kerberoasting</strong> — Request SPN tickets for offline cracking (john/hashcat)</li>
+  <li><strong>ldap_bloodhound</strong> — BloodHound-compatible AD enumeration JSON</li>
+  <li><strong>registry_dump</strong> — HKLM/HKCU dump (config / creds / token paths)</li>
+  <li><strong>passwd_dump</strong> / <strong>shadow_dump</strong> — Linux /etc/passwd, /etc/shadow</li>
+  <li><strong>ssh_keys</strong> — Harvest authorized_keys, id_rsa, known_hosts</li>
+  <li><strong>docker_escape</strong> — Container breakout via known mount/cap misconfigs</li>
+  <li><strong>clipboard</strong> — Capture clipboard content (Windows)</li>
+  <li><strong>task_hijacking</strong> — Hijack scheduled tasks for persistence + privesc</li>
+</ul>
+
+<h3>Lateral movement</h3>
+<ul>
+  <li><strong>smb_lateral</strong> — Authenticate + execute via SMB (psexec-style)</li>
+  <li><strong>ntlm_relay</strong> — Relay captured NTLM auth to other hosts</li>
+  <li><strong>gpo_abuse</strong> — Modify GPO to execute on multiple hosts</li>
+  <li><strong>wmi_lateral</strong> — DCOM/WMI remote execution</li>
+  <li><strong>psexec_pth</strong> — Pass-the-Hash with psexec</li>
+  <li><strong>ssh_keyreuse</strong> — Try harvested SSH keys against newly-found hosts</li>
+</ul>
+
+<h2 id="tab-settings">Settings Tab</h2>
+<p>Stores API keys for passive intelligence sources. Persists to <code>~/.purple_suite/settings.json</code>. Loaded automatically on app launch.</p>
+
+<h3>Supported keys</h3>
+<table>
+  <tr><th>Source</th><th>Env name</th><th>Used by</th></tr>
+  <tr><td>Shodan</td><td><code>SHODAN_API_KEY</code></td><td>Service banners, exposed services</td></tr>
+  <tr><td>AlienVault OTX</td><td><code>ALIENVAULT_OTX_API_KEY</code></td><td>IOC / pulse correlation</td></tr>
+  <tr><td>VirusTotal</td><td><code>VIRUSTOTAL_API_KEY</code></td><td>Domain / IP / URL reputation</td></tr>
+  <tr><td>GitHub</td><td><code>GITHUB_TOKEN</code></td><td>Public-code search for target name</td></tr>
+  <tr><td>SecurityTrails</td><td><code>SECURITYTRAILS_API_KEY</code></td><td>DNS history, subdomains</td></tr>
+  <tr><td>URLScan</td><td><code>URLSCAN_API_KEY</code></td><td>Page screenshots, request graph</td></tr>
+  <tr><td>AbuseIPDB</td><td><code>ABUSEIPDB_API_KEY</code></td><td>IP reputation</td></tr>
+  <tr><td>GreyNoise</td><td><code>GREYNOISE_API_KEY</code></td><td>Internet background-noise classification</td></tr>
+  <tr><td>Censys</td><td><code>CENSYS_API_ID</code> + <code>CENSYS_API_SECRET</code></td><td>Cert + service search</td></tr>
+  <tr><td>BinaryEdge</td><td><code>BINARYEDGE_API_KEY</code></td><td>Exposed services, IoT</td></tr>
+  <tr><td>Pulsedive</td><td><code>PULSEDIVE_API_KEY</code></td><td>Threat-feed aggregation</td></tr>
+</table>
+
+<h3>Buttons</h3>
+<ul>
+  <li><strong>SAVE</strong> — Writes the form to <code>~/.purple_suite/settings.json</code> and injects into <code>os.environ</code> immediately.</li>
+  <li><strong>TEST CONFIG</strong> — Lists which keys are currently configured vs missing.</li>
+  <li><strong>CLEAR</strong> — Removes all keys from disk and the live process.</li>
+  <li><strong>👁</strong> — Per-row reveal toggle for typed keys.</li>
+</ul>
+
+<div class="card tip">
+  <h4>Privacy</h4>
+  <p>Settings are saved with restrictive perms (0600 on Unix). Keys are never logged, sent over the network without TLS, or written to scan reports.</p>
+</div>
+
+<h2 id="tab-help">Help &amp; Docs Tab</h2>
+<p>Quick reference inside the GUI. The <strong>MANUAL</strong> button (top-right of the main window) opens this full HTML manual in your browser.</p>
+
+<h2 id="stealth">Stealth Modes</h2>
+<table>
+  <tr><th>Mode</th><th>UI label</th><th>Throttle</th><th>Fingerprint</th><th>Notes</th></tr>
+  <tr><td>paranoid</td><td><strong>GHOST</strong></td><td>Random 5–30s between probes</td><td>Common browser UA, no aggressive options</td><td>Slow but undetectable to most IDS</td></tr>
+  <tr><td>sneaky</td><td><strong>QUIET</strong></td><td>Random 1–5s</td><td>Default UA</td><td>Default for most ops</td></tr>
+  <tr><td>normal</td><td><strong>NORMAL</strong></td><td>0.2–1s</td><td>Default UA</td><td>Fastest while still polite</td></tr>
+  <tr><td>aggressive</td><td><strong>LOUD</strong></td><td>No throttle</td><td>Identifies as scanner</td><td>For authorized engagements where speed > stealth</td></tr>
+</table>
+
+<h2 id="proxy">Proxy &amp; Tor</h2>
+<p>Configure in <code>config.yaml</code> or programmatically via <code>self.proxy_config</code> in the orchestrator:</p>
+<pre><code>proxy_config:
+  enabled: true
+  type: socks5         # socks5, socks4, http
+  host: 127.0.0.1
+  port: 9050
+  rotate_per_request: false</code></pre>
+
+<p>For Tor: install Tor service, set <code>type: socks5</code>, <code>host: 127.0.0.1</code>, <code>port: 9050</code>. Restart Tor to rotate exit IP between operations.</p>
+
+<h2 id="evasion">Evasion Tactics (built-in)</h2>
+<ul>
+  <li><strong>Source-port randomization</strong> — every TCP probe uses a fresh ephemeral source port</li>
+  <li><strong>TTL jitter</strong> — Random TTL on raw packets to evade IDS rules tied to standard tooling</li>
+  <li><strong>UA rotation</strong> — Rotates through a pool of real browser User-Agent strings</li>
+  <li><strong>Header order</strong> — Randomizes HTTP header ordering (some WAFs fingerprint static order)</li>
+  <li><strong>Body chunking</strong> — Splits payloads to evade signature-based WAFs</li>
+</ul>
+
+<h2 id="mod-recon">Recon Module Reference</h2>
+<table>
+  <tr><th>Module</th><th>File</th><th>Description</th></tr>
+  <tr><td>advanced_recon</td><td><code>modules/advanced_recon.py</code></td><td>Full passive + active recon orchestration</td></tr>
+  <tr><td>dns_recon</td><td><code>modules/dns_recon.py</code></td><td>A/AAAA/MX/NS/TXT/CNAME records, zone transfer</td></tr>
+  <tr><td>osint_engine</td><td><code>modules/osint_engine.py</code></td><td>CT logs, paste sites, leak databases</td></tr>
+  <tr><td>subdomain_takeover</td><td><code>modules/subdomain_takeover.py</code></td><td>Detects orphaned CNAMEs</td></tr>
+  <tr><td>api_discovery</td><td><code>modules/api_discovery.py</code></td><td>Endpoint enum, OpenAPI/GraphQL discovery</td></tr>
+  <tr><td>os_fingerprint</td><td><code>modules/os_fingerprint.py</code></td><td>Active TCP/IP stack fingerprinting</td></tr>
+</table>
+
+<h2 id="mod-web">Web Auditing Module Reference</h2>
+<p>Files in <code>modules/</code>: <code>header_auditor.py</code>, <code>cors_scanner.py</code>, <code>ssl_analyzer.py</code>, <code>waf_detector.py</code>, <code>js_analyzer.py</code>.</p>
+
+<h2 id="mod-cve">CVE / CVSS Intel</h2>
+<p><code>modules/cve_intel.py</code> + <code>modules/cvss_intel.py</code>. Pulls from NVD + ExploitDB + Metasploit modules database; correlates with discovered service banners. The exploit-match score is weighted by service version match, CVSS, and published exploit reliability.</p>
+
+<h2 id="mod-threat">Threat Intel (Passive)</h2>
+<p><code>modules/threat_intel.py</code>. Aggregates Shodan, AlienVault OTX, VirusTotal, GreyNoise, AbuseIPDB, SecurityTrails, URLScan, BinaryEdge, Pulsedive. Each source is gated by its API key in Settings — sources without keys are skipped, never error.</p>
+
+<h2 id="mod-exploits">Exploits <span class="badge private">private only</span></h2>
+<p>18 modules in <code>modules/exploits/</code>. Each follows the same interface: <code>check(target) → bool</code>, <code>exploit(target) → SessionResult</code>.</p>
+
+<table>
+  <tr><th>Platform</th><th>Module</th><th>CVE / target</th></tr>
+  <tr><td>Linux</td><td>cve_2024_3156_polkit</td><td>Polkit authorization bypass</td></tr>
+  <tr><td>Linux</td><td>dirty_pipe / dirtypipe</td><td>CVE-2022-0847 (kernel pipe overwrite)</td></tr>
+  <tr><td>Linux</td><td>dirtycow</td><td>CVE-2016-5195</td></tr>
+  <tr><td>Linux</td><td>kernel_exploit</td><td>Generic kernel privesc framework</td></tr>
+  <tr><td>Linux</td><td>redis_rce</td><td>Unauth Redis → RCE via SLAVEOF / module loading</td></tr>
+  <tr><td>Linux</td><td>sudo_baron_samedit</td><td>CVE-2021-3156</td></tr>
+  <tr><td>Multi</td><td>log4shell</td><td>CVE-2021-44228 (Log4j JNDI)</td></tr>
+  <tr><td>Multi</td><td>spring4shell</td><td>CVE-2022-22965</td></tr>
+  <tr><td>Multi</td><td>struts2_ognl</td><td>S2-053, S2-057, S2-059</td></tr>
+  <tr><td>Multi</td><td>confluence_rce</td><td>CVE-2022-26134, CVE-2023-22515, CVE-2023-22518</td></tr>
+  <tr><td>Multi</td><td>tomcat_ajp</td><td>Ghostcat CVE-2020-1938</td></tr>
+  <tr><td>Windows</td><td>cve_2019_0708_bluekeep</td><td>RDP RCE</td></tr>
+  <tr><td>Windows</td><td>cve_2020_1472_zerologon</td><td>Netlogon privilege escalation</td></tr>
+  <tr><td>Windows</td><td>cve_2021_34527_printnightmare</td><td>Print Spooler RCE</td></tr>
+  <tr><td>Windows</td><td>cve_2023_21674_alpc_elevation</td><td>ALPC LPE</td></tr>
+  <tr><td>Windows</td><td>ms17_010_eternalblue</td><td>SMBv1 RCE</td></tr>
+  <tr><td>Windows</td><td>smb_scanner</td><td>SMB enumeration + null session</td></tr>
+</table>
+
+<h2 id="mod-postex">Post-Exploitation <span class="badge private">private only</span></h2>
+<p>See <a href="#tab-c2">C2 / Agents</a> for the full table.</p>
+
+<h2 id="mod-lateral">Lateral Movement <span class="badge private">private only</span></h2>
+<p>See <a href="#tab-c2">C2 / Agents</a>.</p>
+
+<h2 id="mod-persistence">Persistence <span class="badge private">private only</span></h2>
+<table>
+  <tr><th>Method</th><th>File</th><th>Stealth</th></tr>
+  <tr><td>Webshell</td><td><code>modules/persistence/webshell_persistence.py</code></td><td>Medium — leaves on-disk artifact</td></tr>
+  <tr><td>Cron</td><td><code>modules/persistence/persistence_cron.py</code></td><td>Medium</td></tr>
+  <tr><td>Registry Run-key</td><td><code>modules/persistence/persistence_registry.py</code></td><td>Low — heavily monitored</td></tr>
+  <tr><td>Scheduled Task</td><td><code>modules/persistence/persistence_schtask.py</code></td><td>Medium</td></tr>
+  <tr><td>Service</td><td><code>modules/persistence/persistence_service.py</code></td><td>Low — admin-required</td></tr>
+  <tr><td>SSH key</td><td><code>modules/persistence/persistence_ssh_key.py</code></td><td>High — blends with legit operator keys</td></tr>
+</table>
+
+<h2 id="mod-c2">C2 Framework <span class="badge private">private only</span></h2>
+<p>Implementation in <code>modules/c2_manager.py</code> (1,164 LoC) + <code>modules/c2_agent_framework.py</code> (968 LoC). Listeners support TLS, custom URIs, and per-listener User-Agent strings. Agents check in on a configurable beacon interval with optional jitter.</p>
+
+<h2 id="cmd-flow">Console Flow Commands</h2>
+<table>
+  <tr><th>Command</th><th>Effect</th></tr>
+  <tr><td><code>start</code></td><td>Begin or resume the guided flow</td></tr>
+  <tr><td><code>manual</code></td><td>Drop into manual command mode (run any module)</td></tr>
+  <tr><td><code>stop</code></td><td>Abort current operation; export loot up to abort point</td></tr>
+  <tr><td><code>status</code></td><td>Show flow position and current phase</td></tr>
+  <tr><td><code>skip</code></td><td>Skip current phase</td></tr>
+  <tr><td><code>back</code></td><td>Return to previous phase</td></tr>
+</table>
+
+<h2 id="cmd-manual">Manual Mode Commands</h2>
+<p>Type <code>manual</code> in the Attack Console, then any of:</p>
+<table>
+  <tr><th>Command</th><th>Effect</th></tr>
+  <tr><td><code>scan &lt;target&gt;</code></td><td>Run quick scan</td></tr>
+  <tr><td><code>recon &lt;target&gt;</code></td><td>Full recon phase</td></tr>
+  <tr><td><code>web &lt;target&gt;</code></td><td>Web auditing only</td></tr>
+  <tr><td><code>cve &lt;target&gt;</code></td><td>Run CVE correlation</td></tr>
+  <tr><td><code>intel &lt;target&gt;</code></td><td>Pull threat intel for target</td></tr>
+  <tr><td><code>export</code></td><td>Force-export loot directory now</td></tr>
+  <tr><td><code>report</code></td><td>Generate HTML/PDF report</td></tr>
+  <tr><td><code>show hosts</code></td><td>List discovered hosts</td></tr>
+  <tr><td><code>show services</code></td><td>List discovered services</td></tr>
+  <tr><td><code>show creds</code></td><td>List captured credentials (private only)</td></tr>
+  <tr><td><code>clear</code></td><td>Clear console</td></tr>
+  <tr><td><code>help</code></td><td>This list</td></tr>
+</table>
+
+<h2 id="cmd-aliases">Shortcuts &amp; Aliases</h2>
+<ul>
+  <li><code>?</code> = <code>help</code></li>
+  <li><code>!</code> = previous command</li>
+  <li><code>!!</code> = repeat last command</li>
+  <li><code>q</code> / <code>quit</code> / <code>exit</code> = leave manual mode (back to flow)</li>
+</ul>
+
+<h2 id="loot">Loot Capture</h2>
+<p>The loot pipeline is wired through the orchestrator. As the engagement progresses, every captured artifact is added to <code>self.state.hosts[ip].credentials</code>, <code>profile.exploits</code>, <code>state.attack_paths</code>, etc. On completion (or on <code>stop</code>) the orchestrator's <code>export_loot()</code> serializes everything to disk.</p>
+
+<h3>Files written</h3>
+<table>
+  <tr><th>File</th><th>Contents</th></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/hosts.json</code></td><td>All discovered hosts with services, OS, risk score</td></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/services.json</code></td><td>Per-host services with banners + CVEs</td></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/cves.json</code></td><td>Deduplicated CVEs with affected hosts</td></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/exploits.json</code></td><td>Matched exploits per host (private edition)</td></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/credentials.json</code></td><td>Captured creds: user, type, source, level (private edition)</td></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/attack_paths.json</code></td><td>Recommended kill-chain paths (private edition)</td></tr>
+  <tr><td><code>loot/&lt;target&gt;_&lt;ts&gt;/summary.json</code></td><td>Top-line counts + risk summary</td></tr>
+</table>
+
+<div class="card tip">
+  <h4>Custom loot directory</h4>
+  <p>Pass <code>--loot-dir /path/to/dir</code> on the CLI, or call <code>orchestrator.set_loot_dir(path)</code> programmatically. By default loot goes to <code>./loot/&lt;safe_target&gt;_&lt;timestamp&gt;/</code>.</p>
+</div>
+
+<h2 id="export">Export Formats</h2>
+<table>
+  <tr><th>Format</th><th>Use case</th></tr>
+  <tr><td>HTML</td><td>Interactive report for sharing with clients</td></tr>
+  <tr><td>PDF</td><td>Deliverable for engagements; print-ready (real PDF rendering via reportlab)</td></tr>
+  <tr><td>JSON</td><td>Machine-readable; pipe into SIEMs / pipelines</td></tr>
+  <tr><td>CSV</td><td>Quick spreadsheet review of findings</td></tr>
+  <tr><td>TSV</td><td>Like CSV but tab-delimited</td></tr>
+  <tr><td>Markdown</td><td>For pasting into Notion / GitHub issues</td></tr>
+</table>
+
+<h2 id="reports">Generated Reports</h2>
+<p>The HTML report includes: executive summary, risk breakdown chart, per-host findings, service-level details, CVE table with CVSS scores, exploit-match table, attack-path narrative (private edition), and recommended remediations.</p>
+
+<h2 id="api-keys">API Key Management</h2>
+<p>Keys are resolved in this order:</p>
+<ol>
+  <li><strong>Process environment</strong> (<code>os.environ</code>)</li>
+  <li><strong><code>~/.purple_suite/settings.json</code></strong> (loaded on app launch and after Settings → SAVE)</li>
+  <li><strong><code>$PURPLE_SUITE_SECRETS_FILE</code></strong> if set</li>
+  <li><strong><code>$API_KEYS_BACKUP_FILE</code></strong> if set</li>
+  <li><strong><code>E:\api_keys_backup.txt</code></strong> on Windows operator workstations</li>
+</ol>
+
+<p>Modules report only whether a key is configured and where it came from; values are never printed or persisted to scan reports.</p>
+
+<h2 id="troubleshoot">Troubleshooting</h2>
+
+<h3>The Manual button doesn't open anything</h3>
+<p>Ensure <code>docs/PURPLE_SUITE_MANUAL.html</code> exists. The button looks in <code>docs/</code> first, then top-level. If both are missing it shows a "Documentation Not Found" warning.</p>
+
+<h3>Tabs are missing or empty</h3>
+<p>If the Exploit Console / C2 Agents tabs show a "🔒 RESTRICTED MODULE" card, you're on the public edition. The full edition is private and access-gated.</p>
+
+<h3>Threat intel modules silent / no results</h3>
+<p>Open <strong>Settings</strong> → <strong>TEST CONFIG</strong>. Sources without keys are skipped silently — that's by design, but no keys = no enrichment.</p>
+
+<h3>Scan very slow / no progress</h3>
+<p>Check stealth mode. <strong>GHOST</strong> mode adds 5–30s random delay between probes. For audits switch to <strong>NORMAL</strong> or <strong>LOUD</strong>.</p>
+
+<h3>"Permission denied" on raw socket / SYN scan</h3>
+<p>Raw sockets need root/admin. Run as administrator (Windows) or with <code>sudo</code> (Linux). Without privileges the engine falls back to TCP connect scans (slower, more noisy).</p>
+
+<h3>Tkinter not found</h3>
+<p>On Debian/Ubuntu: <code>sudo apt install python3-tk</code>. On RHEL/Fedora: <code>sudo dnf install python3-tkinter</code>. macOS: tkinter is bundled with Python.org's installer; if you used Homebrew, run <code>brew install python-tk</code>.</p>
+
+<h3>Loot directory empty after a successful scan</h3>
+<p>Loot exports on phase-complete and on <code>stop</code>. If you closed the app forcibly, run <code>export</code> in the manual console to force-write current state.</p>
+
+<h3>I selected PDF export but got HTML</h3>
+<p>Install <code>reportlab</code> (<code>pip install reportlab</code>). The exporter falls back to HTML when no PDF backend is available. WeasyPrint is also supported if installed.</p>
+
+<h2 id="exit-codes">Exit Codes</h2>
+<table>
+  <tr><th>Code</th><th>Meaning</th></tr>
+  <tr><td>0</td><td>Clean exit</td></tr>
+  <tr><td>1</td><td>Generic error</td></tr>
+  <tr><td>2</td><td>Bad arguments / missing target</td></tr>
+  <tr><td>3</td><td>Module load failed (check requirements.txt)</td></tr>
+  <tr><td>4</td><td>Permission denied (raw sockets)</td></tr>
+  <tr><td>5</td><td>Network unreachable</td></tr>
+  <tr><td>10</td><td>API key missing for a required source</td></tr>
+  <tr><td>11</td><td>API rate-limit hit</td></tr>
+  <tr><td>20</td><td>Loot export failed (disk full / perms)</td></tr>
+  <tr><td>30</td><td>Internal exception (see <code>logs/</code>)</td></tr>
+  <tr><td>130</td><td>User Ctrl+C</td></tr>
+</table>
+
+<h2 id="legal">Authorized Use Only</h2>
+<div class="card danger">
+  <h4>Read this before pointing the suite at anything</h4>
+  <p>Active scanning, exploitation, credential probing, and post-exploitation against systems you don't own — or for which you don't have <em>explicit written authorization</em> to test — is illegal in most jurisdictions (CFAA in the US, Computer Misuse Act in the UK, etc.).</p>
+  <p>Maintain a written authorization document (rules of engagement, scope, time window, points of contact) before every engagement. Keep a copy with the engagement notes; share it with anyone running the tool on the operator workstation.</p>
+  <p>The author distributes this software for authorized security testing, research, and defensive validation only. The author accepts no responsibility for misuse.</p>
+</div>
+
+<div class="footer">
+  <p>Purple Suite — built by <a href="https://github.com/thron-j">@thron-j</a> · For full-edition access (exploits, lateral, persistence, C2): <a href="https://github.com/thron-j/purple-suite-recon/issues/new?title=Full+Purple+Suite+Access+Request">open an access request</a>.</p>
+  <p>This manual covers the GUI and orchestrator at version 5.0. For module source, see <code>modules/</code> and <code>core/</code> in the repo.</p>
+</div>
+
+</main>
+</div>
 </body>
 </html>

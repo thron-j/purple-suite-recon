@@ -1437,7 +1437,8 @@ class PurpleConsole(cmd.Cmd):
 
         print(f"\n{Colors.BOLD}Captured Credentials{Colors.END}")
         print("=" * 70)
-        print(f"  {'Domain\\User':<30} {'Type':<12} {'Host':<20}")
+        _hdr = "Domain\\User"
+        print(f"  {_hdr:<30} {'Type':<12} {'Host':<20}")
         print("  " + "-" * 68)
 
         for c in creds:
