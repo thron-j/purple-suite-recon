@@ -2,7 +2,7 @@
 
 A surface-mapping and attack-surface reconnaissance toolkit. This is the **public reconnaissance subset** of a larger purple-team framework.
 
-> **The full red-team capability** (active exploit modules, command-and-control, post-exploitation, lateral movement) is **not included in this repository** and is available **upon request** for vetted engagements only — authorized penetration tests, security research, CTFs, and educational contexts.
+> Active exploitation, command-and-control, post-exploitation and lateral-movement tooling is **not included in this repository** and is not distributed publicly.
 
 ## What's in this repo
 
@@ -26,19 +26,19 @@ The following are **withheld** from this public release:
 - Active attack frameworks
 - Loot/exfil tooling
 
-These exist in a private fork. **If you have a legitimate use case** — authorized red-team engagement, CTF, academic research, defensive validation — reach out via GitHub and I'll discuss access after vetting.
+Those components stay in a private repository and are used only for authorized testing.
 
 ## Why split it this way
 
 Two reasons:
 
 1. **Recon is the 80%.** Most engagement value is mapping what's exposed, not popping shells. Every blue-team and bug-bounty engagement needs solid reconnaissance.
-2. **Public exploit code is reckless.** Pushing weaponized modules to GitHub puts them in the hands of every script kiddie with `git clone`. Vetted-on-request is the responsible posture.
+2. **Public exploit code is a liability.** Publishing weaponized modules hands them to anyone who clones the repo, so they stay private.
 
 ## Getting started
 
 ```bash
-git clone https://github.com/<username>/purple-suite-recon.git
+git clone https://github.com/thron-j/purple-suite-recon.git
 cd purple-suite-recon
 pip install -r requirements.txt
 python main.py
@@ -58,7 +58,7 @@ without touching exploit modules:
 - SecurityTrails, URLScan, AbuseIPDB, GreyNoise, Censys when keys are present
 
 Keys are loaded from environment variables first, then from
-`PURPLE_SUITE_SECRETS_FILE`, `API_KEYS_BACKUP_FILE`, or `E:\api_keys_backup.txt`.
+`PURPLE_SUITE_SECRETS_FILE` or `API_KEYS_BACKUP_FILE`.
 The app reports only whether a key is configured and where it came from; it does
 not print or persist secret values.
 
