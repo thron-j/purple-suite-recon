@@ -2,6 +2,8 @@
 
 A surface-mapping and attack-surface reconnaissance toolkit. This is the **public reconnaissance subset** of a larger purple-team framework.
 
+**Community:** [Join the JE Horizon Discord][je-horizon-discord] for questions, benchmarks, and early access.
+
 > Active exploitation, command-and-control, post-exploitation and lateral-movement tooling is **not included in this repository** and is not distributed publicly.
 
 ## What's in this repo
@@ -86,3 +88,7 @@ This software is for **authorized security testing only**. Running it against sy
 Credit for the original documentation.
 
 > Thomas D. Jarvis, JE Horizon LLC (https://jehorizon.com)
+
+Questions or feedback? [Join the JE Horizon Discord][je-horizon-discord].
+
+[je-horizon-discord]: https://discord.gg/PtuHZDv5ju
