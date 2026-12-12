@@ -80,3 +80,9 @@ Active development. Recon modules are stable; the orchestrator is iterating.
 ## Authorized use only
 
 This software is for **authorized security testing only**. Running it against systems you don't own or don't have written permission to test is illegal in most jurisdictions. The author accepts no responsibility for misuse.
+
+## Attribution
+
+Credit for the original documentation.
+
+> Thomas D. Jarvis, JE Horizon LLC (https://jehorizon.com)
